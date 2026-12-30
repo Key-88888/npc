@@ -1,7 +1,7 @@
 /* «Не По Сценарию» (НПС; рабочее имя было «Подвох») — кликабельный прототип единого продукта. Файлы: app.js (первая сессия, ход, чат, находка, крупицы, финал),
    more.js (Дело второго дня, кодекс, бестиарий, скрытый уровень, закулисье) и puppet.js (Тимур v4: рисование тела, позы, точки крепления нитей; грузится до app.js). Данные — в объектах DATA и EXT. Без сети, без ПДн;
    состояние на устройстве (localStorage, в try/catch), на сервер не уходит ничего.
-   Состояния по хэшу: #s=intro|choice|stamp|reveal|pillar|found|crumbs|end|day2|day3|day4|day5|day6|day7|day8|zf|codex|bestiary|hidden|home|settings|backstage|quest (step=title|step2|step3|catch|final).
+   Состояния по хэшу: #s=intro|choice|stamp|reveal|pillar|found|crumbs|end|day2|day3|day4|day5|day6|day7|day8|day9|day10|day11|day12|day13|day14|day15|day16|day17|day18|day19|day20|day21|day22|day23|day24|day25|day26|day27|day28|zf|codex|bestiary|hidden|home|settings|backstage|quest (step=title|step2|step3|catch|final).
    Первая сессия — квест «Суббота» (заход C, 04.11): заставка → шаг 1 «Тимур» → шаг 2 «Чат класса» → шаг 3 «Витрина» → «Без нитей» → итог; нить-тропа сверху, вкладки «Бестиарий» и «Кодекс» появляются действием.
    ФЛАГИ — ТОЛЬКО В ХЭШЕ (после «#», через «&»; адресная строка вида index.html#reset&w0):
      #reset   один раз стирает сохранённое состояние и сразу убирает себя из адреса (history.replaceState): перезагрузка и открытие
@@ -15,7 +15,7 @@
   'use strict';
   var EXT = window.EXT;
   /* штамп сборки: наблюдатель записывает его в лист (виден в настройках → «Для взрослых»); при заморозке версии менять код вручную */
-  var BUILD = '2026-11-12 · w0-19';
+  var BUILD = '2026-12-30 · w4-01';
 
   /* ================= ДАННЫЕ ================= */
   /* Тексты — из материалы/тексты-первой-сессии.md (заход D, 04.11): голос А — рассказчик («что происходит»), голос Б — реплики персонажей строчными.
@@ -774,7 +774,7 @@
     var art = b.closest('.cr2'), c = crById(art.getAttribute('data-c'));
     S.real = true; buzz(10);
     if (b.getAttribute('data-a') !== 'undo') tipDone('t5');
-    EXT.crAct(c, b.getAttribute('data-a'), b, art);
+    EXT.crAct(c, b.getAttribute('data-a'), b, art, U);
     if (c.status === 'keep' || c.status === 'fit') { var nk = qCodexN(); c.doneMsg = 'Записано. ' + (nk <= 1 ? 'Первый вывод твоего Кодекса.' : 'В Кодексе уже ' + nk + '.'); }
     else if (c.status === 'out') c.doneMsg = 'Ок, не твоё. Кодекс собирается из того, что подходит тебе.';
     renderCrumbs();
@@ -822,24 +822,27 @@
   var NUMW = { 1: 'один', 2: 'двое', 3: 'трое' };
   function beastNames(ids) { return ids.map(function (id) { return EXT.BEASTS[id].name; }); }
   function keptRules() {
-    var all = cands().concat(S.ext.d2 && S.ext.d2.cr ? S.ext.d2.cr : []).concat(S.ext.d3 && S.ext.d3.cr ? S.ext.d3.cr : []).concat(S.ext.d4 && S.ext.d4.cr ? S.ext.d4.cr : []).concat(S.ext.d5 && S.ext.d5.cr ? S.ext.d5.cr : []).concat(S.ext.d6 && S.ext.d6.cr ? S.ext.d6.cr : []).concat(S.ext.d7 && S.ext.d7.cr ? S.ext.d7.cr : []).concat(S.ext.d8 && S.ext.d8.cr ? S.ext.d8.cr : []).concat((S.ext && S.ext.drafts) || []);
+    var all = EXT.allCands(U);
     return all.filter(function (c) { return c.status === 'keep' || c.status === 'fit'; });
   }
-  /* на экране конца именно шестого дня (Засада): по нему подпись и заметка Засады, рубильник «Засада» и то, что уходит в буфер */
+  /* на экране конца дня Засады: по нему подпись и заметка Засады, рубильник «Засада» и то, что уходит в буфер */
   var endZ = false;
   function enterEnd() {
     showScreen('end');
     var d2 = S.ext && S.ext.d2 && S.ext.d2.fin ? S.ext.d2 : null, kept = 0, sum, cl, nl = EXT.nextLabel(Date.now());
     var rules = keptRules().map(function (c) { return c.text; }); kept = rules.length;
     var allBeasts = S.ext.beasts || [];
-    var d3 = S.ext && S.ext.d3 && S.ext.d3.fin ? S.ext.d3 : null, d4 = S.ext && S.ext.d4 && S.ext.d4.fin ? S.ext.d4 : null, d5 = S.ext && S.ext.d5 && S.ext.d5.fin ? S.ext.d5 : null, d6 = S.ext && S.ext.d6 && S.ext.d6.fin ? S.ext.d6 : null, d7 = S.ext && S.ext.d7 && S.ext.d7.fin ? S.ext.d7 : null, d8 = S.ext && S.ext.d8 && S.ext.d8.fin ? S.ext.d8 : null;
-    endZ = !!(d6 && !d7 && !d8);
-    if (d8) {
-      $('#endh').textContent = 'На сегодня всё'; $('#endh').className = ''; $('#endcap').textContent = '';
-      kept = EXT.counts(U).sheet; /* тот же счётчик, что на плитке главного экрана */
-      sum = '<p class="narr">' + esc(EXT.END8.sum.replace('{N}', kept)) + '</p>';
-      var em8 = $('.tomorrow em'); em8.textContent = EXT.nb(EXT.END8.tomorrow); em8.className = '';
-      cl = EXT.cliff9(U);
+    var d3 = S.ext && S.ext.d3 && S.ext.d3.fin ? S.ext.d3 : null, d4 = S.ext && S.ext.d4 && S.ext.d4.fin ? S.ext.d4 : null, d5 = S.ext && S.ext.d5 && S.ext.d5.fin ? S.ext.d5 : null, d6 = S.ext && S.ext.d6 && S.ext.d6.fin ? S.ext.d6 : null, d7 = S.ext && S.ext.d7 && S.ext.d7.fin ? S.ext.d7 : null;
+    var last = EXT.finishedDay(S.ext);
+    endZ = last === 6 || last === 13 || last === 20 || last === 27;
+    if (last >= 8) {
+      var result = EXT.weekResult(U, last);
+      $('#endh').textContent = last === 28 ? 'Четвёртая неделя пройдена' : last === 21 ? 'Третья неделя пройдена' : last === 14 ? 'Вторая неделя пройдена' : 'На сегодня всё';
+      $('#endh').className = ''; $('#endcap').textContent = '';
+      kept = EXT.counts(U).sheet;
+      sum = result.lines.map(function (line) { return '<p class="narr">' + esc(EXT.nb(line)) + '</p>'; }).join('');
+      var em8 = $('.tomorrow em'); em8.textContent = EXT.nb(result.next); em8.className = '';
+      cl = result.cliff;
     } else if (d7) {
       var inf7 = EXT.d7EndInfo(U);
       $('#endh').textContent = 'На сегодня всё'; $('#endh').className = ''; $('#endcap').textContent = '';
@@ -894,11 +897,11 @@
       cl = EXT.CLIFF[2];
     }
     /* рубильник «Ритуал дня» выключен: дни открыты подряд, подпись про завтра заменяется (кроме последнего дня: там «скоро») */
-    if (!d8 && !EXT.swOn(U, 1)) { var emo = $('.tomorrow em'), tl = /\s*Откроется\s.*\sв\s7\sутра\.$/; emo.textContent = tl.test(emo.textContent) ? emo.textContent.replace(tl, ' Уже можно играть.') : 'Следующий день уже открыт.'; }
+    if (last < 8 && !EXT.swOn(U, 1)) { var emo = $('.tomorrow em'), tl = /\s*Откроется\s.*\sв\s7\sутра\.$/; emo.textContent = tl.test(emo.textContent) ? emo.textContent.replace(tl, ' Уже можно играть.') : 'Следующий день уже открыт.'; }
     if (endZ && !EXT.swOn(U, 3)) sum += '<p class="narr">Ссылка выключена в Закулисье.</p>';
     $('#qsum').innerHTML = sum;
     /* A8, только первый день: порция 1 — штамп и подпись (K11), 2 — итог дня (K12), 3 — «Завтра…», реплика на завтра, «Скинуть другу», ссылки */
-    var e1 = !(d2 || d3 || d4 || d5 || d6 || d7 || d8), eq = $('#qsum'), et = $('#scr-end .tomorrow'), eb = $('#scr-end .endbtns');
+    var e1 = last < 2, eq = $('#qsum'), et = $('#scr-end .tomorrow'), eb = $('#scr-end .endbtns');
     if (e1) {
       eq.setAttribute('data-pt', '2'); et.setAttribute('data-pt', '3'); eb.setAttribute('data-pt', '3');
       $('#endpb1').innerHTML = EXT.stgBtn('end', 1, EXT.PBTN.K11); $('#endpb2').innerHTML = EXT.stgBtn('end', 2, EXT.PBTN.K12);
@@ -910,7 +913,7 @@
     /* рубильник «Эхо выбора» выключен: пузыря «на завтра» нет */
     $('#cliff').innerHTML = EXT.swOn(U, 4) ? '<div class="bub"><b>' + esc(cl[0]) + '</b>' + esc(cl[1]) + '</div>' : '';
     var b = $('#newbadge'); b.textContent = kept; b.hidden = kept === 0;
-    /* у шестого дня вместо «Скинуть другу» — ссылка на свою Засаду (если переключатель «Засада» включён); у остальных дней кнопка прежняя */
+    /* у Засады вместо «Скинуть другу» — ссылка на свою Засаду (если переключатель «Засада» включён); у остальных дней кнопка прежняя */
     var cg = $('#copygrid'), cn = $('#copynote');
     if (endZ) { var zon = EXT.swOn(U, 3); cg.style.display = zon ? '' : 'none'; cn.style.display = zon ? '' : 'none'; $('#copylab').textContent = EXT.ZSHARE.lab; cn.textContent = zon ? EXT.ZSHARE.note : ''; }
     else { cg.style.display = ''; cn.style.display = ''; $('#copylab').textContent = 'Скинуть другу'; cn.textContent = shareNote(); }
@@ -1188,16 +1191,21 @@
   /* игровой день = номер завершённого Дела + 1 (Р8). Явный флаг day=N и демо важнее; без завершённых Дел в состоянии — день из OPT */
   function gameDay() {
     var e = S && S.ext;
-    if (!OPT.dayFlag && e && e.day1Done) return 2 + (e.d2 && e.d2.fin ? 1 : 0) + (e.d3 && e.d3.fin ? 1 : 0) + (e.d4 && e.d4.fin ? 1 : 0) + (e.d5 && e.d5.fin ? 1 : 0) + (e.d6 && e.d6.fin ? 1 : 0) + (e.d7 && e.d7.fin ? 1 : 0) + (e.d8 && e.d8.fin ? 1 : 0);
+    if (!OPT.dayFlag && e && e.day1Done) return EXT.finishedDay(e) + 1;
     return OPT.day;
   }
   var U = {
     S: function () { return S; }, $: $, $$: $$, esc: esc, buzz: buzz, later: later, showScreen: showScreen, toast: toast,
     go: function (n) { location.hash = '#s=' + n; }, quiet: setHashQuiet, reduced: function () { return REDUCED; }, stgOpened: function (k, n) { stgOpened(k, n); }, stgBefore: function (k) { if (k === 'chat') trayPb1(); }, seed: seedDemo, cands: cands, DATA: DATA, cap1: cap1, opt: function () { return OPT; }, day: gameDay, build: BUILD,
-    enterEnd: function () { enterEnd(); }, nick: function () { return (S && S.ext && S.ext.nick) || ''; }, catchBeast: catchBeast, questNext: questNext, forget: function () { lsDel(); try { history.replaceState(null, '', location.pathname + location.search + '#s=intro'); } catch (e) { /* file:// */ } route(); toast('Всё стёрто с этого устройства'); }
+    enterEnd: function () { enterEnd(); }, nick: function () { return (S && S.ext && S.ext.nick) || ''; }, catchBeast: catchBeast, questNext: questNext, forget: function () { lsDel(); if (preview) { S.real = false; location.reload(); return; } try { history.replaceState(null, '', location.pathname + location.search + '#s=intro'); } catch (e) { /* file:// */ } route(); toast('Всё стёрто с этого устройства'); }
   };
   EXT.U = U;
   var EXTS = { whatwas: 1, home: 1, hidden: 1, day2: 1, day3: 1, day4: 1, day5: 1, day6: 1, day7: 1, day8: 1, zf: 1, codex: 1, bestiary: 1, backstage: 1, settings: 1, lupa: 1 };
+
+  for (var dn = 9; dn <= EXT.lastDay; dn++) {
+    screens['day' + dn] = 'scr-day' + dn;
+    DARK['day' + dn] = EXTS['day' + dn] = 1;
+  }
 
   function enter(name, step) {
     clearTimers();
@@ -1249,19 +1257,36 @@
      Состояние (текущий экран и все подтверждённые выборы) лежит в localStorage; каждое обращение — в try/catch, без хранилища прототип работает как раньше.
      Хэш-состояния и демо важнее сохранённого. Флаги — только в хэше (см. начало файла): #reset — чистый старт один раз, #now — не ждать 07:00, #w0 — неделя 0.
      Возврат — на тот же экран, без повторной статистики. */
-  var KEY = 'podvoh.proto.v1';
+  /* Локальная страница для автора. Даже на одном origin у неё отдельный слот. */
+  /* Без параметра ведём основную историю. Прямая ссылка на неделю и
+     локальная проба всегда используют свой слот, включая сброс и F5. */
+  var preview = [2, 3, 4].filter(function (n) {
+    return document.documentElement.hasAttribute('data-preview-week' + n);
+  })[0] || Number((/[?&]week=([234])(?:&|$)/.exec(location.search) || [])[1]) || 0;
+  OPT.preview = preview;
+  var KEY = preview ? 'podvoh.preview.week' + preview + '.v1' : 'podvoh.proto.v1';
   function lsGet() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
   function lsSet(v) { try { window.localStorage.setItem(KEY, v); } catch (e) { /* хранилища нет: играем без сохранения */ } }
   function lsDel() { try { window.localStorage.removeItem(KEY); } catch (e) { /* нечего стирать */ } }
+  var guestReturn = '';
+  function openGuest(code) {
+    if (S.real && S.scr !== 'zf') { guestReturn = S.scr; persist(); }
+    EXT.zStart(U, code);
+  }
+  U.leaveGuest = function () {
+    delete S.ext.zf; delete S.ext.zg;
+    if (S.real && guestReturn && guestReturn !== 'zf') resume(guestReturn);
+    else if (S.real) resume(S.ext.day1Done ? 'home' : 'play');
+    else U.go('intro');
+  };
   function persist() {
-    if (!S || !S.real) return;
+    if (!S || !S.real || S.scr === 'zf') return;
     try {
       /* экран друга (#z=…) и гостевая сборка не сохраняются: иначе следующий заход без адреса «прилип» бы к чужой Засаде */
       var out = S;
-      if (S.scr === 'zf' || (S.ext && (S.ext.zf || S.ext.zg))) {
+      if (S.ext && (S.ext.zf || S.ext.zg)) {
         out = JSON.parse(JSON.stringify(S));
-        if (out.ext) { delete out.ext.zf; delete out.ext.zg; }
-        if (out.scr === 'zf') out.scr = out.ext && out.ext.day1Done ? 'home' : 'play';
+        delete out.ext.zf; delete out.ext.zg;
       }
       lsSet(JSON.stringify({ v: 1, S: out }));
     } catch (e) { /* не сериализуется: пропускаем */ }
@@ -1303,11 +1328,17 @@
   function route() {
     var h = flagsStr(), m = /[&#]s=([a-z0-9]+)/.exec(h), st = /step=([a-z0-9]+)/.exec(h), zt = zToken();
     parseFlags();
-    if (zt !== null && !m) { clearTimers(); applyW0(); EXT.zStart(U, zt); return; }
+    if (zt !== null && !m) { clearTimers(); applyW0(); openGuest(zt); return; }
+    if (S.real && S.scr === 'zf' && !hasFlag('reset') && (!m || m[1] !== 'zf')) {
+      U.leaveGuest(); return;
+    }
     if (!m && S && S.real && S.scr && !hasFlag('reset')) { resume(S.scr); return; } /* «назад» на запись без s=: прогресс не сбрасываем */
     /* посетитель без настоящего сохранения и без служебных флагов (адрес #s=… появляется из ссылок игры и resume(), его легко скопировать, поэтому он сам ничего не подставляет) всегда начинает с заставки: подставной прогресс — только по явному флагу (demo, day, step и подобные) */
     if (m && !(S && S.real) && !hashTokens().some(function (t) { return /^(demo|day|step|t|reset|w0|now|notips|nostart|nostage)(=|$)/.test(t); })) { enter('intro', ''); return; }
     enter(m ? m[1] : 'intro', st ? st[1] : '');
+    /* hashchange может прийти уже после отложенной записи клика. При входе
+       в день сохраняем фактически открытый экран и актуальный выбор Кодекса. */
+    if (m && /^day\d+$/.test(m[1]) && S.scr === m[1]) persist();
   }
   function resume(scr) {
     clearTimers();
@@ -1330,14 +1361,27 @@
   function boot() {
     consumeReset();
     var zt0 = zToken();
+    if (preview) {
+      OPT.now = true;
+      if (zt0 === null && !loadSaved()) {
+        var startDay = { 2: 9, 3: 15, 4: 22 }[preview];
+        enter('day' + startDay, '');
+        S.real = true;
+        S.ext['d' + startDay + 'Ts'] = Date.now();
+        setHashQuiet('day' + startDay); persist(); return;
+      }
+    }
     if (zt0 !== null) {
       var sv0 = loadSaved(); if (sv0) { S = sv0; S.real = true; if (!S.ext) S.ext = {}; }
-      parseFlags(); applyW0(); EXT.zStart(U, zt0); return;
+      parseFlags(); applyW0(); openGuest(zt0); return;
     }
     var f = flagsStr(), hasS = /[&#]s=[a-z0-9]+/.test(f), reload = navType() === 'reload';
     var saved = loadSaved();
-    /* без адреса-состояния или после перезагрузки страницы — продолжаем с сохранённого; адрес-состояние при новом открытии важнее */
-    if (saved && (!hasS || reload)) {
+    /* Адрес дня из другой вкладки не должен перескочить первый квест.
+       Его экран и уже данные ответы берём из слота на этом устройстве. */
+    var inQuest = saved && saved.real && !(saved.ext && saved.ext.day1Done) &&
+      !/(?:^|[&#])(?:demo|day|step)=/.test(f);
+    if (saved && (!hasS || reload || inQuest)) {
       S = saved; S.real = true; if (!S.ext) S.ext = {};
       parseFlags(); applyW0();
       var scr = S.scr || 'play';
@@ -1383,8 +1427,8 @@
       if (e.target.closest('#honestnext')) enterEnd();
     });
     $('#copygrid').addEventListener('click', function () {
-      var z6 = endZ, zt = z6 ? EXT.zShareText(U) : null; /* только на экране конца шестого дня (как в enterEnd, где ставится подпись ZSHARE.lab): уходит ссылка на свою Засаду (#z=…), счётчик ссылок растёт */
-      var good = function () { if (z6) S.ext.d6.shared = (S.ext.d6.shared || 0) + 1; $('#copydone').textContent = z6 ? EXT.ZSHARE.good : 'Ссылка скопирована. Вставь в любой чат.'; }, bad = function () { $('#copydone').textContent = z6 ? EXT.ZSHARE.bad : 'Скопировать не получилось: перешли ссылку на игру вручную.'; };
+      var z6 = endZ && S.ext['d' + EXT.finishedDay(S.ext)], zt = z6 ? EXT.zShareText(U) : null; /* только на экране конца Засады (как в enterEnd, где ставится подпись ZSHARE.lab): уходит ссылка на свою Засаду (#z=…), счётчик ссылок растёт */
+      var good = function () { if (z6) z6.shared = (z6.shared || 0) + 1; $('#copydone').textContent = z6 ? EXT.ZSHARE.good : 'Ссылка скопирована. Вставь в любой чат.'; }, bad = function () { $('#copydone').textContent = z6 ? EXT.ZSHARE.bad : 'Скопировать не получилось: перешли ссылку на игру вручную.'; };
       try { var pr = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(z6 ? zt : shareText()) : null; if (pr && pr.then) pr.then(good, bad); else if (pr === null) bad(); else good(); } catch (e) { bad(); }
       buzz(10);
     });

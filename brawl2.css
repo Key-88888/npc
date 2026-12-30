@@ -505,17 +505,17 @@ body.dk .d2side .prompt.d2more::before { content: "↑ "; }
 .qc-art .creimg[data-cr="dare"] { height: 74%; }
 
 /* ===== День 6 «Засада» (экраны #scr-day6 и #scr-zf): фон — затемнённая обложка art/d6-cover.webp, как у Дела 5; афиша; сборка, проверка на Тимуре, «⟲ свет», экран друга ===== */
-body.dk.dk :is(#scr-day6, #scr-zf).screen:not(#scr-play):not(#scr-honest) {
+body.dk.dk :is(#scr-day6, #scr-day13, #scr-day20, #scr-day27, #scr-zf).screen:not(#scr-play):not(#scr-honest) {
   background:
     linear-gradient(180deg, rgba(10, 18, 52, .88), rgba(10, 18, 52, .94)),
     url("art/d6-cover.webp") 70% center / cover no-repeat fixed,
     url("art/garage.webp") 86% center / cover no-repeat fixed,
     var(--night);
 }
-body.dk :is(#scr-day6, #scr-zf) .wrap { color: #fff; }
-body.scr-day6 .helpchip, body.scr-zf .helpchip { display: none; }
+body.dk :is(#scr-day6, #scr-day13, #scr-day20, #scr-day27, #scr-zf) .wrap { color: #fff; }
+body:is(.scr-day6,.scr-day13,.scr-day20,.scr-day27) .helpchip, body.scr-zf .helpchip { display: none; }
 @media (min-width: 900px) {
-  body.dk.dk :is(#scr-day6, #scr-zf).screen:not(#scr-play):not(#scr-honest) {
+  body.dk.dk :is(#scr-day6, #scr-day13, #scr-day20, #scr-day27, #scr-zf).screen:not(#scr-play):not(#scr-honest) {
     background:
       linear-gradient(180deg, rgba(10, 18, 52, .95), rgba(10, 18, 52, .95)),
       url("art/d6-cover.webp") 100% 40% / cover no-repeat fixed,
@@ -638,21 +638,21 @@ body.dk button.tile.z-plot { display: block; width: 100%; text-align: left; font
 .z-pl > .z-face { position: absolute; right: 9px; top: 50%; translate: 0 -50%; width: 42px; }
 
 /* ===== День 7 «Развилка» / «Ревизия» (экран #scr-day7, w0-16): фон — затемнённая обложка art/d7-cover.webp; афиша; пара и нить; три основания; цена; Ревизия ===== */
-body.dk.dk #scr-day7.screen:not(#scr-play):not(#scr-honest) {
+body.dk.dk :is(#scr-day7, #scr-day14, #scr-day21, #scr-day28).screen:not(#scr-play):not(#scr-honest) {
   background:
     linear-gradient(180deg, rgba(10, 18, 52, .88), rgba(10, 18, 52, .94)),
     url("art/d7-cover.webp") 70% center / cover no-repeat fixed,
     url("art/garage.webp") 86% center / cover no-repeat fixed,
     var(--night);
 }
-#scr-day7 {
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) {
   --card: linear-gradient(180deg, #fff, var(--cream));
   --card-sh: inset 0 -3px 0 rgba(11, 22, 51, .08), 0 5px 0 var(--ink), 0 14px 20px -8px rgba(0, 0, 0, .55);
 }
-body.dk #scr-day7 .wrap { color: #fff; }
-body.scr-day7 .helpchip { display: none; }
+body.dk :is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .wrap { color: #fff; }
+body:is(.scr-day7,.scr-day14,.scr-day21,.scr-day28) .helpchip { display: none; }
 @media (min-width: 900px) {
-  body.dk.dk #scr-day7.screen:not(#scr-play):not(#scr-honest) {
+  body.dk.dk :is(#scr-day7, #scr-day14, #scr-day21, #scr-day28).screen:not(#scr-play):not(#scr-honest) {
     background:
       linear-gradient(180deg, rgba(10, 18, 52, .95), rgba(10, 18, 52, .95)),
       url("art/d7-cover.webp") 100% 40% / cover no-repeat fixed,
@@ -674,17 +674,17 @@ body.dk .todaycard.d7::before {
 .todaycard .week7 { margin-top: 10px; }
 
 /* ===== Дело 8 «Ярмарка» (экран #scr-day8, w0-17): те же правила, что у Дел 2–5; фон — затемнённая обложка art/d8-cover.webp (слева пусто под заголовок, фигуры справа), запасной слой — обложка Дела 7 и гараж ===== */
-body.dk.dk #scr-day8.screen:not(#scr-play):not(#scr-honest) {
+body.dk.dk :is(#scr-day8, #scr-day9, #scr-day10, #scr-day11, #scr-day12, #scr-day15, #scr-day16, #scr-day17, #scr-day18, #scr-day19, #scr-day22, #scr-day23, #scr-day24, #scr-day25, #scr-day26).screen:not(#scr-play):not(#scr-honest) {
   background:
     linear-gradient(180deg, rgba(10, 18, 52, .88), rgba(10, 18, 52, .94)),
     url("art/d8-cover.webp") 70% center / cover no-repeat fixed,
     url("art/garage.webp") 86% center / cover no-repeat fixed,
     var(--night);
 }
-body.dk #scr-day8 .wrap { color: #fff; }
-body.scr-day8 .helpchip { display: none; }
+body.dk :is(#scr-day8, #scr-day9, #scr-day10, #scr-day11, #scr-day12, #scr-day15, #scr-day16, #scr-day17, #scr-day18, #scr-day19, #scr-day22, #scr-day23, #scr-day24, #scr-day25, #scr-day26) .wrap { color: #fff; }
+body:is(.scr-day8,.scr-day9,.scr-day10,.scr-day11,.scr-day12,.scr-day15,.scr-day16,.scr-day17,.scr-day18,.scr-day19,.scr-day22,.scr-day23,.scr-day24,.scr-day25,.scr-day26) .helpchip { display: none; }
 @media (min-width: 900px) {
-  body.dk.dk #scr-day8.screen:not(#scr-play):not(#scr-honest) {
+  body.dk.dk :is(#scr-day8, #scr-day9, #scr-day10, #scr-day11, #scr-day12, #scr-day15, #scr-day16, #scr-day17, #scr-day18, #scr-day19, #scr-day22, #scr-day23, #scr-day24, #scr-day25, #scr-day26).screen:not(#scr-play):not(#scr-honest) {
     background:
       linear-gradient(180deg, rgba(10, 18, 52, .95), rgba(10, 18, 52, .95)),
       url("art/d8-cover.webp") 100% 40% / cover no-repeat fixed,
@@ -700,16 +700,16 @@ body.dk .todaycard.d8::before {
 /* Бестиарий: Зацепка — оливковый (темнее и желтее лаймового Обидки, зеленее жёлтого Решалы; вес селектора выше общего правила brawl3.css) */
 #scr-bestiary .beast:not(.locked)[data-c="hook"] { --bc: #a3b035; --bc2: #5f6b12; }
 /* пара выводов и нить между ними (разметка Кодекса, но вне #scr-codex) */
-#scr-day7 .d7sheet { display: grid; gap: 11px 10px; margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; list-style: none; }
-#scr-day7 .d7sheet .srow { position: relative; display: grid; grid-template-columns: 32px 40px minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 10px 12px 10px 10px; margin: 0; border: 3px solid var(--ink); border-radius: 16px; background: var(--card); box-shadow: var(--card-sh); color: var(--ink); }
-#scr-day7 .d7sheet .srow .sn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: linear-gradient(180deg, var(--yellow), var(--yellow-2)); box-shadow: 0 3px 0 var(--ink); font: 400 15px/1 "Russo One", sans-serif; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
-#scr-day7 .d7sheet .srow .sab b { display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 12px; background: var(--tc); box-shadow: 0 3px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, .4); font: 400 13px/1 "Russo One", sans-serif; color: var(--ink); }
-#scr-day7 .d7sheet .srow .sb q { quotes: none; display: block; font: 800 18px/1.25 "Golos Text", sans-serif; color: var(--ink); }
-#scr-day7 .d7sheet .srow .ss { margin-top: 5px; font: 650 12.5px/1.35 "Golos Text", sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
-#scr-day7 .d7sheet .tens { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 4px 10px; margin: -4px 0; padding: 0 4px; }
-#scr-day7 .d7sheet .tens svg { width: 100%; height: 26px; filter: drop-shadow(0 2px 0 rgba(11, 22, 51, .75)); }
-#scr-day7 .d7sheet .tens path { stroke: var(--red); stroke-width: 3.4; }
-#scr-day7 .d7sheet .tens span { order: -1; text-align: center; font: 700 15px/1.3 "Golos Text", sans-serif; letter-spacing: 0; text-transform: none; color: #fff; text-shadow: 0 1px 0 var(--ink), 0 0 6px var(--ink); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet { display: grid; gap: 11px 10px; margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; list-style: none; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .srow { position: relative; display: grid; grid-template-columns: 32px 40px minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 10px 12px 10px 10px; margin: 0; border: 3px solid var(--ink); border-radius: 16px; background: var(--card); box-shadow: var(--card-sh); color: var(--ink); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .srow .sn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: linear-gradient(180deg, var(--yellow), var(--yellow-2)); box-shadow: 0 3px 0 var(--ink); font: 400 15px/1 "Russo One", sans-serif; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .srow .sab b { display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 12px; background: var(--tc); box-shadow: 0 3px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, .4); font: 400 13px/1 "Russo One", sans-serif; color: var(--ink); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .srow .sb q { quotes: none; display: block; font: 800 18px/1.25 "Golos Text", sans-serif; color: var(--ink); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .srow .ss { margin-top: 5px; font: 650 12.5px/1.35 "Golos Text", sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .tens { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 4px 10px; margin: -4px 0; padding: 0 4px; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .tens svg { width: 100%; height: 26px; filter: drop-shadow(0 2px 0 rgba(11, 22, 51, .75)); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .tens path { stroke: var(--red); stroke-width: 3.4; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .tens span { order: -1; text-align: center; font: 700 15px/1.3 "Golos Text", sans-serif; letter-spacing: 0; text-transform: none; color: #fff; text-shadow: 0 1px 0 var(--ink), 0 0 6px var(--ink); }
 /* рамка сцены: «Здесь тянут в разные стороны…» */
 .g-clash { padding: 12px 14px; border-left: 6px solid var(--yellow); background: rgba(255, 255, 255, .1); border-radius: 8px; color: #fff; }
 .g-clash p { margin: 0; font: 700 15.5px/1.4 "Golos Text", sans-serif; }
@@ -744,9 +744,119 @@ body.dk .todaycard.d8::before {
 .d7fitsub { margin: 4px 0 0; }
 .d7fit { display: grid; gap: 12px; }
 /* формулировка «Подправлю» — кнопка-вариант (как .v в Кодексе): рамка 3 px, тень снизу, стрелка справа, нажатие */
-#scr-day7 .d7fit .v { position: relative; text-align: left; padding: 10px 40px 10px 14px; border: 3px solid var(--ink); border-radius: 14px; color: var(--ink); background: linear-gradient(180deg, #fff, var(--cream)); box-shadow: 0 4px 0 var(--ink); font: 700 15.5px/1.3 "Golos Text", sans-serif; cursor: pointer; }
-#scr-day7 .d7fit .v::after { content: "›"; position: absolute; right: 14px; top: 50%; translate: 0 -52%; font: 400 28px/1 "Russo One", sans-serif; color: var(--blue-2); }
-#scr-day7 .d7fit .v:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7fit .v { position: relative; text-align: left; padding: 10px 40px 10px 14px; border: 3px solid var(--ink); border-radius: 14px; color: var(--ink); background: linear-gradient(180deg, #fff, var(--cream)); box-shadow: 0 4px 0 var(--ink); font: 700 15.5px/1.3 "Golos Text", sans-serif; cursor: pointer; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7fit .v::after { content: "›"; position: absolute; right: 14px; top: 50%; translate: 0 -52%; font: 400 28px/1 "Russo One", sans-serif; color: var(--blue-2); }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7fit .v:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 body.dk .cr2.d7rev .cr2-done .stp { font-size: 13px; padding: 4px 10px 3px; }
-#scr-day7 .d7sheet .tens { margin: 2px 0 0; }
-#scr-day7 .g-scope .scope-act button { color: var(--ink); font: 700 14px/1.2 "Golos Text", sans-serif; -webkit-text-stroke: 0; text-shadow: none; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .d7sheet .tens { margin: 2px 0 0; }
+:is(#scr-day7, #scr-day14, #scr-day21, #scr-day28) .g-scope .scope-act button { color: var(--ink); font: 700 14px/1.2 "Golos Text", sans-serif; -webkit-text-stroke: 0; text-shadow: none; }
+
+/* Вторая неделя. На афише рядом с героями — предмет сегодняшней истории. */
+body.dk .week2.d9 { --poster: url("art/d8-cover.webp"); --wash: #018c84; }
+body.dk .week2.d10 { --poster: url("art/d8-cover.webp"); --wash: #b14a21; }
+body.dk .week2.d11 { --poster: url("art/garage.webp"); --wash: #2966c9; }
+body.dk .week2.d12 { --poster: url("art/d8-cover.webp"); --wash: #a63987; }
+body.dk .week2.d13 { --poster: url("art/d6-cover.webp"); --wash: #9e3543; }
+body.dk .week2.d14 { --poster: url("art/d7-cover.webp"); --wash: #107975; }
+body.dk .todaycard.week2::before {
+  background: linear-gradient(5deg, #111d51 0%, transparent 70%), linear-gradient(90deg, var(--wash), transparent 62%),
+    var(--poster) 70% 20% / cover no-repeat, #1a2760;
+}
+body.dk .todaycard.week2.wait.end::after { content: none; }
+body.dk .todaycard.week2.wait.end h1 { max-width: none; }
+body.dk .todaycard.week2 .emblem {
+  position: absolute; top: 6px; right: 10px; width: clamp(58px, 16vw, 84px);
+  rotate: 9deg; filter: drop-shadow(0 4px 0 #0b1633); pointer-events: none;
+}
+.fair .fair-steps .slip {
+  display: flex; align-items: center; gap: 12px; min-height: 58px;
+  background: linear-gradient(#f8ffff,#b0eafe); box-shadow: 0 5px 0 #36a6de, 0 5px 0 3px var(--ink);
+}
+.fair .fair-steps .slip:active { box-shadow: 0 1px 0 #36a6de, 0 1px 0 3px var(--ink); }
+.fair .fair-steps svg { flex: 0 0 28px; width: 28px; height: 28px; color: var(--ink); }
+.fair .fair-steps .slip:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.fair .fair-note {
+  padding: 14px 16px; margin: 6px 0 22px; border-radius: 14px; border: 3px solid var(--ink);
+  color: var(--ink); background: #dff8ff; box-shadow: 0 4px 0 var(--ink);
+  font: 600 16px/1.38 "Golos Text", sans-serif; overflow-wrap: anywhere;
+}
+.fair .fair-note strong { display: block; color: #143d84; font: 400 15px/1.2 "Russo One", sans-serif; }
+.fair .fair-note p { margin: 6px 0 0; }
+.fair .fair-note:focus { outline: 3px solid #46d9f9; outline-offset: 2px; }
+.fair .d2m .fair-note { margin: 8px 0 10px; padding: 10px 12px; font-size: 14px; box-shadow: none; border-width: 2px; }
+.fair .d2m .fair-note strong { font-size: 13px; }
+@media (min-width:900px) {
+  body.dk .todaycard.week2 .emblem { top: 12px; right: 22px; width: 100px; }
+  .fair .d2side:has(.fair-note) { min-height: auto; }
+}
+@media (max-width:360px) {
+  body.dk .todaycard.week2 h1 { font-size: 30px; }
+  .fair .fair-steps .slip { gap: 8px; padding: 11px; font-size: 15px; }
+}
+.fair .duty-edit {
+  display: block; padding: 10px 14px; margin: 0 0 16px; min-height: 44px; border: 2px solid #9fdfff;
+  border-radius: 12px; color: #fff; background: #16337d; font: 700 15px/1.3 "Golos Text", sans-serif;
+  text-align: left; cursor: pointer; overflow-wrap: anywhere;
+}
+
+/* «Лента». У всех семи выпусков своя эмблема. Одна строка в чате
+   может получить две подписи — оставляем место и для длинных названий. */
+body.dk .week3.d15 { --poster: url("art/corridor.webp"); --wash: #4b389c; }
+body.dk .week3.d16 { --poster: url("art/d8-cover.webp"); --wash: #b03b69; }
+body.dk .week3.d17 { --poster: url("art/corridor.webp"); --wash: #006a85; }
+body.dk .week3.d18 { --poster: url("art/garage.webp"); --wash: #3854b0; }
+body.dk .week3.d19 { --poster: url("art/corridor.webp"); --wash: #893684; }
+body.dk .week3.d20 { --poster: url("art/d6-cover.webp"); --wash: #005579; }
+body.dk .week3.d21 { --poster: url("art/d7-cover.webp"); --wash: #6939a1; }
+body.dk.dk :is(#scr-day15, #scr-day16, #scr-day17, #scr-day18, #scr-day19, #scr-day22, #scr-day23, #scr-day24, #scr-day25, #scr-day26).screen:not(#scr-play):not(#scr-honest) {
+  background: linear-gradient(145deg, rgba(28, 19, 76, .9), rgba(7, 29, 66, .95)),
+    url("art/corridor.webp") center / cover no-repeat fixed, var(--night);
+}
+.d2ava[data-n="rita"] { background: linear-gradient(155deg, #ffe37c, #f466ac); }
+.d2ava[data-n="nika"] { background: linear-gradient(155deg, #70f8ef, #6d64ff); }
+.feed .read-pair {
+  margin: 12px 0; padding: 10px 12px; border: 2px solid var(--ink);
+  color: var(--ink); background: #e6fffb; border-radius: 12px;
+  font: 600 15px/1.35 "Golos Text", sans-serif; text-shadow: none;
+  text-align: left; overflow-wrap: anywhere;
+}
+.feed .read-pair:focus-visible { outline: 3px solid #45e7f2; outline-offset: 3px; }
+.feed .read-pair strong { display: block; font-size: 15px; color: #233b79; }
+.feed .read-pair > div + div, .feed .read-pair strong + div { border-top: 1px solid #99cec9; padding-top: 7px; margin-top: 6px; }
+.feed .read-pair b { display: block; color: #096153; }
+.feed .opts4 .opt.hit:disabled { background: #91efd4; opacity: 1; color: var(--ink); box-shadow: none; }
+.feed .d2msg .vizhu.both {
+  display: block; position: static; transform: none; width: fit-content; max-width: 100%;
+  margin: 7px 0 0; padding: 3px 7px; border-radius: 8px; white-space: normal;
+  font: 800 12px/1.2 "Golos Text", sans-serif; text-align: left;
+}
+.feed .d2msg .tag2lab { line-height: 1.3; white-space: normal; }
+
+/* Мастерская: тёплые обложки, клетчатый стол под чатом. */
+body.dk .week4.d22 { --poster: url("art/garage.webp"); --wash: #99491b; }
+body.dk .week4.d23 { --poster: url("art/d8-cover.webp"); --wash: #89602c; }
+body.dk .week4.d24 { --poster: url("art/corridor.webp"); --wash: #116950; }
+body.dk .week4.d25 { --poster: url("art/garage.webp"); --wash: #aa3746; }
+body.dk .week4.d26 { --poster: url("art/d8-cover.webp"); --wash: #9c3d7d; }
+body.dk .week4.d27 { --poster: url("art/d6-cover.webp"); --wash: #a44c28; }
+body.dk .week4.d28 { --poster: url("art/d7-cover.webp"); --wash: #0e6472; }
+body.dk.dk :is(#scr-day22, #scr-day23, #scr-day24, #scr-day25, #scr-day26).screen:not(#scr-play):not(#scr-honest) {
+  background:
+    linear-gradient(#ffe8b607 1px, transparent 1px) center / 28px 28px,
+    linear-gradient(90deg, #ffe8b607 1px, transparent 1px) center / 28px 28px,
+    linear-gradient(145deg, rgba(61, 31, 44, .91), rgba(9, 29, 57, .96)),
+    url("art/garage.webp") center / cover no-repeat fixed, var(--night);
+}
+.workshop .fair-note { background: #fff3d4; }
+.workshop .fair-note strong { color: #804220; }
+.workshop .fair-steps .slip { background: linear-gradient(#fffdf3, #ffdfa0); box-shadow: 0 5px 0 #c17432, 0 5px 0 3px var(--ink); }
+.workshop .fair-steps .slip:active { box-shadow: 0 1px 0 #c17432, 0 1px 0 3px var(--ink); }
+
+.week-preview {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0 12px; margin: 8px auto 0; width: min(94%, 940px);
+  padding: 0 14px; background: #18244e; color: #fff; border: 2px solid #596da4;
+  border-radius: 12px; font: 700 14px/1.3 "Golos Text", sans-serif;
+}
+.week-preview a { color: #6fffe0; display: inline-flex; align-items: center; min-height: 44px; }
+.week-preview a:focus-visible { outline: 3px solid #ffca36; }
