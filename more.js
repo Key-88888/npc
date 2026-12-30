@@ -210,7 +210,7 @@
   function mount(U, id, curk, inner, extra) {
     var preview = U.opt().preview;
     var main = document.documentElement.hasAttribute('data-preview-week' + preview) ? 'dist/index.html' : './';
-    var strip = preview ? '<aside class="week-preview"><span>Проба · неделя ' + preview + '</span><a href="' + main + '">В основную игру →</a></aside>' : '';
+    var strip = preview ? '<aside class="week-preview"><span>Проба · ' + (preview === 7 ? 'антракт' : 'неделя ' + preview) + '</span><a href="' + main + '">В основную игру →</a></aside>' : '';
     var el = $('#' + id); el.innerHTML = bar(U, curk) + strip + inner;
     U.showScreen(curk === 'day2' ? 'day2' : curk);
     if (extra) extra(el);
@@ -888,7 +888,8 @@
     }).join('');
     return '<section class="season-map" aria-label="Карта противоречий"><h3>Карта противоречий</h3>' +
       '<div class="season-key">Открой две недели рядом. Когда тебе пригодились разные правила?</div>' +
-      (preview ? '<div class="season-example">До начала пробы показаны примеры. Дальше — твои решения.</div>' : '') +
+      (preview === 7 ? '<div class="season-example">В пробе антракта все шесть недель показаны на примерах.</div>' :
+        preview ? '<div class="season-example">До начала пробы показаны примеры. Дальше — твои решения.</div>' : '') +
       '<div class="season-path">' + list + '</div>' +
       '<div class="season-sign">Исход общий, менялось то, как ты это сказал.</div></section>';
   }
@@ -960,7 +961,7 @@
     if (st.wait && st.end) {
       var final = weekResult(U, LAST_DAY), echo = final.cliff;
       return '<article class="todaycard wait end week2 week6 d42" data-insp="карточка Дела"><div class="kick mono"><span class="dot"></span><span>42 игровых дня</span></div>' +
-        '<h1>Первый сезон пройден</h1><p class="narr">' + esc(nb(final.lines.join(' '))) + '</p>' + seasonMap(U) +
+        '<h1>Первый сезон пройден</h1><p class="narr">' + esc(nb(final.lines.join(' '))) + '</p>' + interludeLinks(U) + seasonMap(U) +
         (swInit(s)[4] ? '<div class="waitbub"><b class="mono">' + esc(echo[0]) + '</b>' + esc(echo[1]) + '</div>' : '') +
         '<div class="tc-act"><a class="btn seen" href="#s=codex">Мой кодекс</a><a class="btn" href="#s=bestiary">Бестиарий</a></div></article>';
     }
@@ -1047,6 +1048,7 @@
       '<ul class="week" data-insp="расписание недели" aria-label="Игровые дни недели">' + weekHTML(U, hs.end) + '</ul>' +
       (!hs.wait && U.day() < 6 ? '<p class="weeknote mono">Засада выходит на 6-й игровой день, Развилка — на 7-й. Воскресенье — отдых.</p>' : '') +
       homeCard(U, hs) +
+      (!hs.end && s.day1Done ? window.NPC_INTERLUDE.archiveLink(U, ilApi) : '') +
       '<div class="tiles' + (hs.wait ? ' one' : '') + '">' + (hs.wait ? '' : '<a class="tile" data-insp="плитка «Лупа дня»" href="#s=bestiary"><b class="rus">Ещё одно на сегодня</b><span>Одно уведомление на разбор в день, минута: найди, где давят, или скажи «Здесь чисто».</span></a>') +
       '<a class="tile" data-insp="плитка «Кодекс»" href="#s=codex"><b class="rus">Кодекс</b><span>В Кодексе ' + sheet + ' из 12' + (pocket.length ? ', отложено ' + pocket.length : '') + '.</span></a></div>' +
       (pocket.length ? '<section class="pocketcard" data-insp="карточка Кармана"><h3>Всё ещё твоё?</h3><div class="pcs">' + pocket.map(function (c) {
@@ -1193,10 +1195,10 @@
     MOVES[1].cost[2][1] = p ? P.b.c : D.b.c; MOVES[1].hotya.text = p ? P.b.hotya : D.b.hotya;
     MOVES[2].cost[2][1] = p ? P.c.c : D.c.c;
   }
-  function d2rows(U) {
+  function d2rows(U, readOnly) {
     var b = U.S().basis; if (!TIMUR_D2[b]) b = 'socrates';
     var at = nickAt(U);
-    q2Branch(b);
+    if (!readOnly) q2Branch(b);
     var rows = [['Даня', at + 'ты идёшь в субботу в гараж? надо понять, сколько пиццы брать', 'ЧИСТО', null, { none: 'Тут нечего проверять: Даня просто спрашивает, идёшь ли ты.', ok: 'Да. Обычный вопрос. И забота о пицце.', miss: 'Мимо. Даня просто считает людей. Давления тут нет.' }],
       ['Алина', 'запись до пятницы, потом мест нет. я иду', 'ЧИСТО', CLAIM_DEADLINE, { ok: 'Да. Алина говорит, как есть: срок, места, сама идёт. Никто никого не тянет.', miss: 'Мимо. Алина говорит только про себя и про срок. За тебя тут никто ничего не решает.' }],
       ['Тимур', at + TIMUR_D2[b], 'ПЕРЕД ФАКТОМ', CLAIM_UNKNOWN, { lever: 'Присмотрись. Тимур не спрашивает, а сообщает всем твоё решение. Твоё — но принятое им.', name: 'Не то. Что Тимур сделал раньше, чем тебя спросили?' }],
@@ -4445,9 +4447,11 @@
   }
   function bestiaryFound(U) { var s = ex(U), b = (s.beasts || []).slice(); if (s.flameCaught && b.indexOf('loss') < 0) b.push('loss'); return b; }
   function bestiaryCards(U) {
+    var levels = window.NPC_INTERLUDE.levels(U, ilApi);
     return bestiaryFound(U).map(function (id) {
       var b = BEASTS[id];
       return '<article class="beast' + (id === 'loss' ? ' trophy-new' : '') + '" data-c="' + id + '"><div class="b-top"><div class="b-art">' + creature(id) + '</div><div class="b-k mono">пойман · ' + b.epi + (id === 'loss' ? ' · скрытый приём игры' : '') + '</div><h3 class="rus">' + b.name + '</h3></div><div class="b-body">' +
+        '<span class="il-level mono" data-level="' + (levels[id] || 1) + '">' + ['', 'Встречен', 'Назван', 'Проверено в двух форматах'][levels[id] || 1] + '</span>' +
         '<dl><dt class="mono">Чем берёт</dt><dd>' + b.power + '</dd><dt class="mono">Где водится</dt><dd>' + b.where + '</dd><dt class="mono weak">Как отшить</dt><dd>' + b.weak + '</dd></dl></div></article>';
     }).join('');
   }
@@ -4480,10 +4484,11 @@
     { id: 0, name: 'Спрятанный приём', say: 'Игра в малой дозе применяет к тебе настоящий приём давления — огонёк серии в шапке. Поймаешь лупой — он исчезнет.', eff: 'Выключишь — огонька не будет.', on: true, trap: true },
     { id: 1, name: 'Ритуал дня', say: 'Дело выходит раз в день в 07:00 — чтобы было о чём поговорить, а не чтобы жить по расписанию.', eff: 'Выключишь — дни открываются подряд, без ожидания.', on: true },
     { id: 3, name: 'Засада', say: 'Друг открывает ссылку и ловит приёмы в твоей Засаде. Без табло и без «друг тебя обогнал».', eff: 'Выключишь — кнопки ссылки не будет.', on: true },
-    { id: 4, name: 'Эхо выбора', say: 'Игра помнит твои ходы и после дня показывает реплику «на завтра». Со второго дня она зависит от твоего хода. Всё хранится только на этом устройстве.', eff: 'Выключишь — реплики «на завтра» не будет.', on: true }
+    { id: 4, name: 'Эхо выбора', say: 'Игра помнит твои ходы и после дня показывает реплику «на завтра». Со второго дня она зависит от твоего хода. Всё хранится только на этом устройстве.', eff: 'Выключишь — реплики «на завтра» не будет.', on: true },
+    { id: 5, name: 'Короткие повторы', say: 'После финала знакомые приёмы вернутся в других форматах. Ты увидишь, например, рекламу или афишу. Иногда уговора нет или пока мало данных.', eff: 'Выключишь — повторы встанут на паузу. Архив и прошлые ответы останутся.', on: true }
   ];
   /* чего в игре пока нет: не рубильники, а честный список */
-  var NOGAME = { h: 'Чего в игре пока нет', rows: ['Напоминаний. Игра не умеет звать сама: ни пушей, ни писем.', 'Повторов по расписанию. Пойманный приём сам не вернётся через неделю или месяц. Встретить его снова можно в Лупе.', 'Чужих ответов. Как выбрали другие, игра не знает и не показывает.'], cap: 'Появится — рубильник будет здесь.' };
+  var NOGAME = { h: 'Чего в игре пока нет', rows: ['Напоминаний. Игра не умеет звать сама: ни пушей, ни писем.', 'Чужих ответов. Как выбрали другие, игра не знает и не показывает.'], cap: 'Появится — рубильник будет здесь.' };
   /* сколько дней игрока оставили в сохранении ход: первый день — выбранный путь, дальше — ход в Деле или пройденная стадия */
   function movesN(U) {
     var e = ex(U), n = U.S().basis ? 1 : 0;
@@ -4494,6 +4499,7 @@
   function hookCnt(U, h, shownIds) {
     var s = ex(U);
     if (h.id === 0) return s.flameCaught ? 'Пойман твоей лупой' : (shownIds.indexOf('flame') >= 0 ? 'Показан, ещё не пойман' : 'Тебе ещё не показывался');
+    if (h.id === 5) return 'Повторов пройдено ' + window.NPC_INTERLUDE.status(U, ilApi).log.length + ' из 6';
     if (h.id === 1) return 'Выпусков: ' + LAST_DAY + '. Напоминаний нет.';
     if (h.id === 3) return 'Отправлено ссылок: ' + (((s.d6 && s.d6.shared) || 0) + ((s.d13 && s.d13.shared) || 0) + ((s.d20 && s.d20.shared) || 0) + ((s.d27 && s.d27.shared) || 0) + ((s.d34 && s.d34.shared) || 0) + ((s.d41 && s.d41.shared) || 0));
     return 'Запомнено ходов: ' + movesN(U);
@@ -4532,18 +4538,19 @@
     var hidN = (s.traps === false || s.sw[0] === false) ? 0 : TRAPS.filter(function (t) { return t.rel && shownIds.indexOf(t.id) < 0 && !(t.id === 'flame' && s.flameCaught); }).length;
     if (hidN > 0) tr += '<li class="trap later more"><span class="tdot"></span><div><b>Спрятано ещё ' + hidN + '</b><em class="mono">этому игроку пока не показывались</em></div></li>';
     var hooks = HOOKS.map(function (h, hi) {
-      var on = s.sw[h.id];
+      var on = h.id === 5 ? s.sw[5] !== false : s.sw[h.id];
       return '<article class="hook' + (on ? '' : ' off') + '" data-h="' + h.id + '"><span class="no">' + (hi + 1) + '</span><div class="tt"><h3>' + h.name + '</h3><button class="sw" type="button" role="switch" aria-checked="' + on + '" aria-label="' + h.name + '"></button></div>' +
         '<p>' + h.say + '</p><div class="cnt mono">' + hookCnt(U, h, shownIds) + '</div><div class="eff">' + h.eff + '</div></article>';
     }).join('');
     var cs = allCands(U), fits = cs.filter(function (c) { return c.fit; }).length, own = cx.crumbs.filter(function (c) { return c.own && c.status === 'mine'; }).length;
     var pairs = pairsConfirmed(cx); /* противоречия, подтверждённые игроком, а не предложенные игрой */
-    var inner = '<div class="bs-band"><div class="bs-in"><div class="ttl"><div class="kick mono"><span class="dot"></span><span>День 7 · изнанка сцены</span></div><h1>Закулисье</h1>' +
-      '<div class="bs-quote"><span class="tape mono">занавес поднят</span><div class="who mono">Как это сделано</div><q>Всю неделю игра в малой дозе давила на тебя. Вот где, и вот рубильники.</q></div></div>' +
+    var inner = '<div class="bs-band"><div class="bs-in"><div class="ttl"><div class="kick mono"><span class="dot"></span><span>' + (s.d42 && s.d42.fin ? 'Антракт' : 'День 7') + ' · изнанка сцены</span></div><h1>Закулисье</h1>' +
+      '<div class="bs-quote"><span class="tape mono">занавес поднят</span><div class="who mono">Как это сделано</div><q>' + (s.d42 && s.d42.fin ? 'Игра тоже знает, как уговорить зайти ещё раз. Здесь видно, что она делала и как это выключить.' : 'Всю неделю игра в малой дозе давила на тебя. Вот где, и вот рубильники.') + '</q></div></div>' +
       '<svg class="bs-rig" viewBox="0 0 520 200" aria-hidden="true">' + bsRig() + '</svg></div></div>' +
       '<div class="wrap"><div class="score">' + (listed.length ? '<b>' + caught + ' из ' + listed.length + '</b><span>показанных скрытых приёмов поймано твоей лупой. Остальные из показанных игра раскрывает сама.</span>' : '<b>0</b><span>скрытых приёмов тебе пока не показывали, поэтому раскрывать нечего.</span>') + '</div>' +
       '<h2 class="sect rus">Что на тебя применяли</h2><ul class="traps">' + tr + '</ul>' +
       '<h2 class="sect rus">Пульт</h2><p class="sub" style="margin-top:4px">Каждый крючок можно выключить, игра останется игрой.</p><div class="hooks" id="hooks">' + hooks + '</div>' +
+      '<div id="il-calendar">' + window.NPC_INTERLUDE.calendar(U, ilApi) + '</div>' +
       '<div class="hooks nogame-row"><article class="hook nogame"><div class="tt"><h3>' + NOGAME.h + '</h3></div>' + NOGAME.rows.map(function (r) { return '<p>' + r + '</p>'; }).join('') + '<div class="eff">' + NOGAME.cap + '</div></article></div>' +
       '<h2 class="sect rus">Твой путь</h2><p class="sub" style="margin-top:4px">Цифры видишь только ты, они считаются на устройстве. Это не оценка.</p>' +
       '<div class="stats"><div><b>' + fits + ' из ' + cs.length + '</b><span>выводов подправлено под себя</span></div><div><b>' + cx.revisit + '</b><span>пересмотр: вывод возвращён из выброшенных</span></div><div><b>' + pairs + '</b><span>противоречия держишь осознанно</span></div><div><b>' + own + '</b><span>своя формулировка в кодексе</span></div></div>' +
@@ -4556,7 +4563,8 @@
       el.addEventListener('click', function (e) {
         var sw = e.target.closest('.sw'); if (!sw) return;
         var art = sw.closest('.hook'), id = +art.getAttribute('data-h'), s2 = ex(U); U.S().real = true;
-        s2.sw[id] = !s2.sw[id]; sw.setAttribute('aria-checked', s2.sw[id]); art.classList.toggle('off', !s2.sw[id]); U.buzz(10);
+        s2.sw[id] = id === 5 ? s2.sw[id] === false : !s2.sw[id]; sw.setAttribute('aria-checked', s2.sw[id]); art.classList.toggle('off', !s2.sw[id]); U.buzz(10);
+        if (id === 5) { $('#il-calendar').innerHTML = window.NPC_INTERLUDE.calendar(U, ilApi); U.persist(); }
         if (id === 0) { s2.traps = s2.sw[0]; if (!s2.sw[0]) U.toast('Спрятанного приёма больше не будет'); $$('.flame').forEach(function (f) { f.style.display = s2.sw[0] ? '' : 'none'; }); }
       });
     }
@@ -4572,6 +4580,33 @@
       '<div class="d2btns"><a class="btn seen" href="#s=home">Понятно</a><a class="btn" href="#s=bestiary">В Бестиарий</a></div></div>');
   }
 
+  /* Чтение пройденных выпусков не запускает игровые сцены заново. */
+  var ilApi = {
+    SCENES: SCENES, caseFactory: caseFactory, CASE_DAYS: CASE_DAYS, LUPA_Q: LUPA_Q,
+    ASK_DANYA: ASK_DANYA, D8INTRO: D8INTRO, ZROUNDS: ZROUNDS, PLOTS: PLOTS,
+    zOrder: zOrder, zVerdict: zVerdict, zReply: zReply, zLabel: zLabel, REVIEWS: REVIEWS,
+    earlyEnd: { 2: cliff3, 3: cliff4, 4: cliff5, 5: cliff6, 8: cliff9 },
+    R7: R7, d7Msgs: d7Msgs, SCOPES: SCOPES, Q2_PRAGM: Q2_PRAGM, Q2_DEF: Q2_DEF,
+    LUPA: LUPA, D7REACT: D7REACT, sceneTray: sceneTray, ZTECH: ZTECH, cliff43: cliff43,
+    TECH_BEAST: TECH_BEAST, TECH_NAME: TECH_NAME, TRAY: TRAY, BEASTS: BEASTS,
+    unlockAt: unlockAt, mount: mount, finishedDay: finishedDay, archive: archive, archiveTitle: archiveTitle
+  };
+  function archive(U, n) { return window.NPC_ARCHIVE(U, ilApi, n); }
+  function archiveTitle(U, n) { return window.NPC_ARCHIVE.title(U, ilApi, n); }
+  function interludeStatus(U) { return window.NPC_INTERLUDE.status(U, ilApi); }
+  function interludeLinks(U) { return window.NPC_INTERLUDE.links(U, ilApi); }
+  function screenInterlude(U, o) {
+    if (!U.S().real && U.opt().preview === 7) { weekPrep(U, 42); reviewDone(U, 42); }
+    if (finishedDay(ex(U)) < LAST_DAY) return screenHome(U, {});
+    cur = { name: 'interlude', opts: o };
+    return window.NPC_INTERLUDE.show(U, ilApi);
+  }
+  function screenArchive(U, o) {
+    if (!finishedDay(ex(U))) return screenHome(U, {});
+    cur = { name: 'archive', opts: o };
+    return window.NPC_INTERLUDE.browse(U, ilApi);
+  }
+
   var EXT = window.EXT = { nbv: nbv, layerClosed: layerClosed, bestiaryN: function (U) { return bestiaryFound(U).length; }, monoSplit: monoSplit, dowOf: dowOf, nextLabel: nextLabel, unlockAt: unlockAt, rawMode: rawMode, VIEWS: VIEWS, TONE: TONE, TRAPS: TRAPS, BEASTS: BEASTS, MOVES: MOVES, CLIFF: CLIFF, d2rows: d2rows, debtRows: debtRows, DEBT: DEBT, SCENES: SCENES, REVEAL: REVEAL, ASK_DANYA: ASK_DANYA, d2state: d2state, markPressure: markPressure, questScene: questScene, qlupaMount: qlupaMount, PBTN: PBTN, STGH: STGH, stgReset: stgReset, stgGet: stgGet, stgN: stgN, stgApply: stgApply, stgBtn: stgBtn, stgPt: stgPt, stgReveal: stgReveal, stgOpen: stgOpen, stgCas: stgCas, stgScroll: stgScroll, stgDelay: stgDelay, stgState: function (k) { return STG[k]; }, qlExpire: qlExpire, lupaStateQ: function (U) { return lupaState(U, true); }, LUPA_Q: LUPA_Q, beastTag: beastTag, creature: creature, VERDICTS: VERDICTS, LUPA: LUPA, weekCells: weekCells, modeOf: modeOf, TIMUR_D2: TIMUR_D2, counts: function (U) { return EXT_counts(U); }, crCard: crCard, crAct: crAct, VIEW_CARD: VIEW_CARD, CODEX_MAP: CODEX_MAP, shadowSVG: shadowSVG, openView: viewSheetOpen, closeView: viewSheetClose, costHTML: costHTML, monoHTML: monoHTML, hotyaHTML: hotyaHTML, tray: tray, TRAY: TRAY, cliff3: cliff3, cliff4: cliff4, cliff5: cliff5, cliff6: cliff6, WAIT6: WAIT6, WALL: WALL, wallRows: wallRows, DANYA_D4: DANYA_D4, CLAIM_LABEL: CLAIM_LABEL, CLAIM_ROLIK: CLAIM_ROLIK, CLAIM_ZNAYU: CLAIM_ZNAYU, SOSED: SOSED, sosedRows: sosedRows, DANYA_D5: DANYA_D5, CLAIM_NOTE: CLAIM_NOTE, CLAIM_ZAYDI: CLAIM_ZAYDI, PAINT: PAINT, paintRows: paintRows, LEVA_D3: LEVA_D3, CLAIM_KASSA: CLAIM_KASSA, leadHTML: leadHTML, QUEST_TRAY: QUEST_TRAY, zoneWhy: zoneWhy, words: words, slotsHTML: slotsHTML, sphName: sphName,
     HOME6: HOME6, WAIT7: WAIT7, cliff7: cliff7, PLOTS: PLOTS, ZLINES: ZLINES, ZTIMUR: ZTIMUR, ZASADA: ZASADA, ZUI: ZUI, ZCHECK: ZCHECK, ZLIGHT: ZLIGHT, END6: END6, ZSHARE: ZSHARE, ZFRIEND: ZFRIEND, ZTECH: ZTECH,
     zVerdict: zVerdict, zLight: zLight, zEncode: zEncode, zDecode: zDecode, zOrder: zOrder, zLayout: zLayout, zPos: zPos, zDay: zDay, zStart: zStart, zShareText: zShareText, nb: nb, zPose: zPose,
@@ -4579,12 +4614,13 @@
     HOME7: HOME7, D7: D7, D7PRE: D7PRE, D7LEVA: D7LEVA, D7SCENE: D7SCENE, D7G: D7G, D7REPLY: D7REPLY, D7REACT: D7REACT, D7COST: D7COST, D7NOTE: D7NOTE, R7: R7, END7: END7, CLIFF8: CLIFF8, WAIT8: WAIT8, cliff8: cliff8, HOME8: HOME8, END8: END8, CLIFF9: CLIFF9, cliff9: cliff9, YARMARKA: YARMARKA, yarmarkaRows: yarmarkaRows, DANYA_D8: DANYA_D8, CLAIM_FAIR: CLAIM_FAIR, CLAIM_POIMENNO: CLAIM_POIMENNO, FAIR_PROOF: FAIR_PROOF, D8INTRO: D8INTRO, d7plan: d7plan, d7state: d7state, d7EndInfo: d7EndInfo, crumbDay: crumbDay, pairsConfirmed: function (U) { return pairsConfirmed(cxInit(U)); }, planCtx: planCtx,
     swOn: function (U, id) { return !!swInit(ex(U))[id]; },
     finishedDay: finishedDay, lastDay: LAST_DAY, allCands: allCands, weekResult: weekResult,
+    archive: archive, archiveTitle: archiveTitle, interludeStatus: interludeStatus, interludeLinks: interludeLinks,
     seasonMap: seasonMap, d42plan: d42plan, d42EndInfo: d42EndInfo, d41CaughtN: d41CaughtN,
     d35plan: d35plan, d35EndInfo: d35EndInfo, d34CaughtN: d34CaughtN,
     d28plan: d28plan, d28EndInfo: d28EndInfo, d27CaughtN: d27CaughtN,
     d21plan: d21plan, d21EndInfo: d21EndInfo, d20CaughtN: d20CaughtN,
     d14plan: d14plan, d14EndInfo: d14EndInfo, d13CaughtN: d13CaughtN,
-    screens: { whatwas: screenWhatWas, lupa: function (U, o) { return screenBestiary(U, { step: 'lp-' + (o.step || 'result') }); }, home: screenHome, settings: screenSettings, day2: screenDay2, day3: screenDay3, day4: screenDay4, day5: screenDay5, day6: screenDay6, day7: screenDay7, day8: screenDay8, zf: screenZf, codex: screenCodex, bestiary: screenBestiary, backstage: screenBackstage, day13: screenDay13, day14: screenDay14, day20: screenDay20, day21: screenDay21, day27: screenDay27, day28: screenDay28, day34: screenDay34, day35: screenDay35, day41: screenDay41, day42: screenDay42 } };
+    screens: { archive: screenArchive, interlude: screenInterlude, whatwas: screenWhatWas, lupa: function (U, o) { return screenBestiary(U, { step: 'lp-' + (o.step || 'result') }); }, home: screenHome, settings: screenSettings, day2: screenDay2, day3: screenDay3, day4: screenDay4, day5: screenDay5, day6: screenDay6, day7: screenDay7, day8: screenDay8, zf: screenZf, codex: screenCodex, bestiary: screenBestiary, backstage: screenBackstage, day13: screenDay13, day14: screenDay14, day20: screenDay20, day21: screenDay21, day27: screenDay27, day28: screenDay28, day34: screenDay34, day35: screenDay35, day41: screenDay41, day42: screenDay42 } };
   CASE_DAYS.forEach(function (n) {
     EXT.screens['day' + n] = function (U, o) { return screenFair(U, o, n); };
   });

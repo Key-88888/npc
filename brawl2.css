@@ -7,7 +7,7 @@
    1. ОБЩИЙ МИР: фон «меню», шапка, вкладки, подписи, нижняя строка
    Правила действуют и на #scr-codex, #scr-bestiary (их внутренности — в brawl3.css).
    ====================================================================== */
-body.dk.dk :is(#scr-home, #scr-settings, #scr-codex, #scr-bestiary, #scr-backstage).screen:not(#scr-play):not(#scr-honest) {
+body.dk.dk :is(#scr-home, #scr-settings, #scr-codex, #scr-bestiary, #scr-backstage, #scr-archive, #scr-interlude).screen:not(#scr-play):not(#scr-honest) {
   background:
     radial-gradient(120% 55% at 50% 0%, rgba(74, 134, 255, .38), rgba(74, 134, 255, 0) 70%),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 22px, rgba(255, 255, 255, 0) 22px 44px),
@@ -941,3 +941,82 @@ body.dk.dk :is(#scr-day36, #scr-day37, #scr-day38, #scr-day39, #scr-day40).scree
 }
 .week-preview a { color: #6fffe0; display: inline-flex; align-items: center; min-height: 44px; }
 .week-preview a:focus-visible { outline: 3px solid #ffca36; }
+
+/* Антракт. Билет открывает повтор, папка — уже сыгранные сцены. */
+body:is(.scr-interlude, .scr-archive) .helpchip { display: none; }
+body.dk .il-wrap.wrap {
+  width: 100%; max-width: 700px; margin-inline: auto; padding: 18px clamp(14px, 4vw, 28px) calc(32px + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere; color: #fff; text-align: left; font: 500 16px/1.53 "Golos Text", sans-serif;
+}
+.il-head, .il-nav, .il-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.il-head { margin: 6px 0 20px; }
+.il-head svg { flex: 0 0 auto; color: #10193a; width: clamp(62px, 18vw, 94px); transform: rotate(4deg); filter: drop-shadow(0 5px #0f173a); }
+body.dk .il-head h1.rus { margin: 4px 0 0; font-size: clamp(26px, 6vw, 38px); line-height: 1.12; color: #fff; }
+body.dk :is(.il-wrap, .il-panel) h2.rus { font-size: clamp(20px, 4vw, 24px); color: #fff; margin: 22px 0 12px; line-height: 1.2; }
+body.dk .il-panel h2.rus:first-child { margin-top: 0; }
+.il-wrap p, .il-panel p { margin: 9px 0 15px; }
+.il-wrap .mono, .il-panel .mono { color: #86fbe4; font: 750 13px/1.45 "Golos Text", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.il-panel, .il-paper, .il-thread li, .il-link, button.il-btn {
+  border: 2px solid #0b1331; border-radius: 17px; box-shadow: 0 4px #0b1331;
+  background: #192d5a; color: #fff; text-shadow: none; -webkit-text-stroke: 0;
+}
+.il-panel { margin: 16px 0 22px; padding: clamp(15px, 3vw, 24px); font: 500 16px/1.48 "Golos Text", sans-serif; }
+.il-panel p:last-child { margin-bottom: 0; }
+.il-links { display: grid; gap: 11px; margin: 16px 0 20px; }
+body .il-link {
+  min-height: 68px; padding: 12px 16px; text-decoration: none; text-align: left; overflow-wrap: anywhere;
+  color: #fff; background: #203d73; font: 600 16px/1.35 "Golos Text", sans-serif;
+}
+body .il-link strong, .il-row strong { display: block; font-size: 19px; font-weight: 850; line-height: 1.25; }
+body .il-link small, .il-row small { display: block; margin-top: 3px; font: 600 14px/1.38 "Golos Text", sans-serif; color: #d3e6ff; }
+body .il-link i { font: 900 24px/1 "Golos Text", sans-serif; }
+body a.il-ticket, button.il-btn.il-main { color: #14204a; background: #ffda69; }
+body .il-ticket small { color: #243552; }
+body a.il-ticket i { border-left: 2px dashed #855826; padding: 12px 0 12px 14px; }
+.home > .il-folder { margin-top: 14px; }
+.il-track, .il-thread, .il-dates { list-style: none; padding: 0; margin: 18px 0; }
+.il-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.il-track li { border-radius: 9px; text-align: center; padding: 9px 0; font-weight: 800; border: 2px dashed #6e8abb; color: #bdd9ff; }
+.il-track .filled { background: #81efd6; color: #10254a; border: 2px solid #81efd6; }
+.il-track .verified, body.dk .beast .il-level[data-level="3"] { box-shadow: inset 0 0 0 2px #143869; outline: 2px solid #ffdc72; }
+.il-track .current { background: #ffda69; border: 2px solid #ffda69; color: #10254a; }
+.il-paper { background: #fff6db; padding: 20px; color: #172042; position: relative; }
+.il-paper .mono { display: inline-block; font-weight: 850; color: #074e53; border-bottom: 3px solid #66dbcb; }
+.il-paper blockquote { margin: 14px 0 0; font-size: clamp(19px, 4vw, 24px); line-height: 1.36; font-weight: 750; }
+.il-list, .il-choices, .il-thread { display: grid; gap: 12px; margin-bottom: 24px; }
+button.il-btn {
+  display: block; width: 100%; min-height: 50px; padding: 12px 16px; text-align: center; cursor: pointer;
+  font: 750 16px/1.36 "Golos Text", sans-serif; white-space: normal; border-radius: 14px; background: #315590;
+}
+button.il-btn.il-row { padding-right: 40px; position: relative; text-align: left; background: #203d73; }
+.il-row::after { position: absolute; content: '→'; right: 14px; top: calc(50% - 14px); font-size: 22px; color: #8ef3df; }
+.il-row small { margin: 0 0 4px; color: #93e8da; }
+.il-choices button.il-btn { background: #f0f5ff; color: #19264b; text-align: left; }
+.il-choices button:nth-last-child(-n+2) { background: #c6f7ed; }
+.il-wrap button.il-back, body .il-nav a, body .il-panel a, .il-wrap a.il-back {
+  display: inline-flex; align-items: center; min-height: 46px; width: auto; padding: 0; background: none;
+  border: none; box-shadow: none; font-weight: 750; color: #91f9e3; text-decoration: underline; text-underline-offset: 4px;
+}
+.il-nav { margin-top: 22px; }
+.il-nav a { padding-inline: 8px; }
+.il-wrap .il-note { color: #cadcf9; font-size: 14px; }
+.il-panel .il-reply { background: #0e2148; border-left: 4px solid #8ce2da; padding: 12px 16px; border-radius: 6px 14px 14px 6px; }
+.il-panel .il-reply b { color: #88e9d8; display: block; margin-bottom: 6px; }
+.il-panel .il-earned { color: #ffdf87; font-weight: 750; }
+.il-thread li { padding: 13px 16px; background: #f3f6ff; color: #172441; border-top-left-radius: 4px; }
+.il-thread p { margin: 4px 0; white-space: pre-line; }
+.il-thread b, .il-thread small { color: #22518a; font-weight: 750; }
+.il-dates li { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 4.3em); gap: 4px; font-size: 14px; padding: 7px 0; border-top: 1px solid #475f89; }
+.il-dates li:first-child { color: #83f4db; font-weight: 800; }
+.il-dates span { text-align: center; font-variant-numeric: tabular-nums; }
+body.dk .beast .il-level { display: inline-block; padding: 4px 8px; background: #d5e5fb; color: #183966; font: 750 12px/1.4 "Golos Text", sans-serif; border-radius: 7px; margin-bottom: 8px; }
+body.dk .beast .il-level[data-level="3"] { background: #83f4db; color: #093b36; }
+:is(button.il-btn, a.il-link, .il-panel a, .il-wrap a):focus-visible { outline: 3px solid #ffdb73; outline-offset: 4px; }
+:is(button.il-btn, a.il-link):active { transform: translateY(2px); box-shadow: 0 2px #0b1331; }
+@media (hover: hover) { :is(button.il-btn, a.il-link):hover { filter: brightness(1.12); } }
+@media (max-width: 410px) {
+  .il-dates li { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .il-dates li b { grid-column: 1 / -1; }
+  .il-dates li:first-child b { display: none; }
+  .il-track { gap: 4px; }
+}

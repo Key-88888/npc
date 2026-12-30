@@ -15,7 +15,7 @@
   'use strict';
   var EXT = window.EXT;
   /* штамп сборки: наблюдатель записывает его в лист (виден в настройках → «Для взрослых»); при заморозке версии менять код вручную */
-  var BUILD = '2026-12-30 · w6-01';
+  var BUILD = '2026-12-30 · w6-02';
 
   /* ================= ДАННЫЕ ================= */
   /* Тексты — из материалы/тексты-первой-сессии.md (заход D, 04.11): голос А — рассказчик («что происходит»), голос Б — реплики персонажей строчными.
@@ -899,7 +899,7 @@
     /* рубильник «Ритуал дня» выключен: дни открыты подряд, подпись про завтра заменяется (кроме последнего дня: там «скоро») */
     if (last < 8 && !EXT.swOn(U, 1)) { var emo = $('.tomorrow em'), tl = /\s*Откроется\s.*\sв\s7\sутра\.$/; emo.textContent = tl.test(emo.textContent) ? emo.textContent.replace(tl, ' Уже можно играть.') : 'Следующий день уже открыт.'; }
     if (endZ && !EXT.swOn(U, 3)) sum += '<p class="narr">Ссылка выключена в Закулисье.</p>';
-    $('#qsum').innerHTML = sum + (last === EXT.lastDay ? EXT.seasonMap(U) : '');
+    $('#qsum').innerHTML = sum + (last === EXT.lastDay ? EXT.interludeLinks(U) + EXT.seasonMap(U) : '');
     /* A8, только первый день: порция 1 — штамп и подпись (K11), 2 — итог дня (K12), 3 — «Завтра…», реплика на завтра, «Скинуть другу», ссылки */
     var e1 = last < 2, eq = $('#qsum'), et = $('#scr-end .tomorrow'), eb = $('#scr-end .endbtns');
     if (e1) {
@@ -1195,13 +1195,17 @@
     return OPT.day;
   }
   var U = {
-    S: function () { return S; }, $: $, $$: $$, esc: esc, buzz: buzz, later: later, showScreen: showScreen, toast: toast,
+    S: function () { return S; }, persist: persist, $: $, $$: $$, esc: esc, buzz: buzz, later: later, showScreen: showScreen, toast: toast,
     go: function (n) { location.hash = '#s=' + n; }, quiet: setHashQuiet, reduced: function () { return REDUCED; }, stgOpened: function (k, n) { stgOpened(k, n); }, stgBefore: function (k) { if (k === 'chat') trayPb1(); }, seed: seedDemo, cands: cands, DATA: DATA, cap1: cap1, opt: function () { return OPT; }, day: gameDay, build: BUILD,
     enterEnd: function () { enterEnd(); }, nick: function () { return (S && S.ext && S.ext.nick) || ''; }, catchBeast: catchBeast, questNext: questNext, forget: function () { lsDel(); if (preview) { S.real = false; location.reload(); return; } try { history.replaceState(null, '', location.pathname + location.search + '#s=intro'); } catch (e) { /* file:// */ } route(); toast('Всё стёрто с этого устройства'); }
   };
   EXT.U = U;
   var EXTS = { whatwas: 1, home: 1, hidden: 1, day2: 1, day3: 1, day4: 1, day5: 1, day6: 1, day7: 1, day8: 1, zf: 1, codex: 1, bestiary: 1, backstage: 1, settings: 1, lupa: 1 };
 
+  ['interlude', 'archive'].forEach(function (name) {
+    screens[name] = 'scr-' + name;
+    DARK[name] = EXTS[name] = 1;
+  });
   for (var dn = 9; dn <= EXT.lastDay; dn++) {
     screens['day' + dn] = 'scr-day' + dn;
     DARK['day' + dn] = EXTS['day' + dn] = 1;
@@ -1260,9 +1264,9 @@
   /* Локальная страница для автора. Даже на одном origin у неё отдельный слот. */
   /* Без параметра ведём основную историю. Прямая ссылка на неделю и
      локальная проба всегда используют свой слот, включая сброс и F5. */
-  var preview = [2, 3, 4, 5, 6].filter(function (n) {
+  var preview = [2, 3, 4, 5, 6, 7].filter(function (n) {
     return document.documentElement.hasAttribute('data-preview-week' + n);
-  })[0] || Number((/[?&]week=([23456])(?:&|$)/.exec(location.search) || [])[1]) || 0;
+  })[0] || Number((/[?&]week=([234567])(?:&|$)/.exec(location.search) || [])[1]) || 0;
   OPT.preview = preview;
   var KEY = preview ? 'podvoh.preview.week' + preview + '.v1' : 'podvoh.proto.v1';
   function lsGet() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -1337,7 +1341,7 @@
     if (S.real && S.scr === 'zf' && !hasFlag('reset') && (!m || m[1] !== 'zf')) {
       U.leaveGuest(); return;
     }
-    if (m && /^(?:home|hidden|day\d+|end)$/.test(m[1]) && !hasFlag('reset') && inFirstQuest(S, h)) {
+    if (m && /^(?:home|hidden|day\d+|end|archive|interlude)$/.test(m[1]) && !hasFlag('reset') && inFirstQuest(S, h)) {
       resume(S.scr || 'play'); return;
     }
     if (!m && S && S.real && S.scr && !hasFlag('reset')) { resume(S.scr); return; } /* «назад» на запись без s=: прогресс не сбрасываем */
@@ -1346,7 +1350,7 @@
     enter(m ? m[1] : 'intro', st ? st[1] : '');
     /* hashchange может прийти уже после отложенной записи клика. При входе
        в день сохраняем фактически открытый экран и актуальный выбор Кодекса. */
-    if (m && /^day\d+$/.test(m[1]) && S.scr === m[1]) persist();
+    if (m && /^(day\d+|archive|interlude)$/.test(m[1]) && S.scr === m[1]) persist();
   }
   function resume(scr) {
     clearTimers();
@@ -1372,6 +1376,10 @@
     if (preview) {
       OPT.now = true;
       if (zt0 === null && !loadSaved()) {
+        if (preview === 7) {
+          enter('interlude', ''); S.real = true;
+          setHashQuiet('interlude'); persist(); return;
+        }
         var startDay = { 2: 9, 3: 15, 4: 22, 5: 29, 6: 36 }[preview];
         enter('day' + startDay, '');
         S.real = true;
