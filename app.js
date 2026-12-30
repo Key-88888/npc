@@ -1,7 +1,7 @@
 /* «Не По Сценарию» (НПС; рабочее имя было «Подвох») — кликабельный прототип единого продукта. Файлы: app.js (первая сессия, ход, чат, находка, крупицы, финал),
    more.js (Дело второго дня, кодекс, бестиарий, скрытый уровень, закулисье) и puppet.js (Тимур v4: рисование тела, позы, точки крепления нитей; грузится до app.js). Данные — в объектах DATA и EXT. Без сети, без ПДн;
    состояние на устройстве (localStorage, в try/catch), на сервер не уходит ничего.
-   Состояния по хэшу: #s=intro|choice|stamp|reveal|pillar|found|crumbs|end|day2|day3|day4|day5|day6|day7|day8|day9|day10|day11|day12|day13|day14|day15|day16|day17|day18|day19|day20|day21|day22|day23|day24|day25|day26|day27|day28|day29|day30|day31|day32|day33|day34|day35|zf|codex|bestiary|hidden|home|settings|backstage|quest (step=title|step2|step3|catch|final).
+   Состояния по хэшу: #s=intro|choice|stamp|reveal|pillar|found|crumbs|end|day2|day3|day4|day5|day6|day7|day8|day9|day10|day11|day12|day13|day14|day15|day16|day17|day18|day19|day20|day21|day22|day23|day24|day25|day26|day27|day28|day29|day30|day31|day32|day33|day34|day35|day36|day37|day38|day39|day40|day41|day42|zf|codex|bestiary|hidden|home|settings|backstage|quest (step=title|step2|step3|catch|final).
    Первая сессия — квест «Суббота» (заход C, 04.11): заставка → шаг 1 «Тимур» → шаг 2 «Чат класса» → шаг 3 «Витрина» → «Без нитей» → итог; нить-тропа сверху, вкладки «Бестиарий» и «Кодекс» появляются действием.
    ФЛАГИ — ТОЛЬКО В ХЭШЕ (после «#», через «&»; адресная строка вида index.html#reset&w0):
      #reset   один раз стирает сохранённое состояние и сразу убирает себя из адреса (history.replaceState): перезагрузка и открытие
@@ -15,7 +15,7 @@
   'use strict';
   var EXT = window.EXT;
   /* штамп сборки: наблюдатель записывает его в лист (виден в настройках → «Для взрослых»); при заморозке версии менять код вручную */
-  var BUILD = '2026-12-30 · w5-01';
+  var BUILD = '2026-12-30 · w6-01';
 
   /* ================= ДАННЫЕ ================= */
   /* Тексты — из материалы/тексты-первой-сессии.md (заход D, 04.11): голос А — рассказчик («что происходит»), голос Б — реплики персонажей строчными.
@@ -834,10 +834,10 @@
     var allBeasts = S.ext.beasts || [];
     var d3 = S.ext && S.ext.d3 && S.ext.d3.fin ? S.ext.d3 : null, d4 = S.ext && S.ext.d4 && S.ext.d4.fin ? S.ext.d4 : null, d5 = S.ext && S.ext.d5 && S.ext.d5.fin ? S.ext.d5 : null, d6 = S.ext && S.ext.d6 && S.ext.d6.fin ? S.ext.d6 : null, d7 = S.ext && S.ext.d7 && S.ext.d7.fin ? S.ext.d7 : null;
     var last = EXT.finishedDay(S.ext);
-    endZ = last === 6 || last === 13 || last === 20 || last === 27 || last === 34;
+    endZ = last === 6 || last === 13 || last === 20 || last === 27 || last === 34 || last === 41;
     if (last >= 8) {
       var result = EXT.weekResult(U, last);
-      $('#endh').textContent = last === 35 ? 'Пятая неделя пройдена' : last === 28 ? 'Четвёртая неделя пройдена' : last === 21 ? 'Третья неделя пройдена' : last === 14 ? 'Вторая неделя пройдена' : 'На сегодня всё';
+      $('#endh').textContent = last === 42 ? 'Первый сезон пройден' : last === 35 ? 'Пятая неделя пройдена' : last === 28 ? 'Четвёртая неделя пройдена' : last === 21 ? 'Третья неделя пройдена' : last === 14 ? 'Вторая неделя пройдена' : 'На сегодня всё';
       $('#endh').className = ''; $('#endcap').textContent = '';
       kept = EXT.counts(U).sheet;
       sum = result.lines.map(function (line) { return '<p class="narr">' + esc(EXT.nb(line)) + '</p>'; }).join('');
@@ -899,7 +899,7 @@
     /* рубильник «Ритуал дня» выключен: дни открыты подряд, подпись про завтра заменяется (кроме последнего дня: там «скоро») */
     if (last < 8 && !EXT.swOn(U, 1)) { var emo = $('.tomorrow em'), tl = /\s*Откроется\s.*\sв\s7\sутра\.$/; emo.textContent = tl.test(emo.textContent) ? emo.textContent.replace(tl, ' Уже можно играть.') : 'Следующий день уже открыт.'; }
     if (endZ && !EXT.swOn(U, 3)) sum += '<p class="narr">Ссылка выключена в Закулисье.</p>';
-    $('#qsum').innerHTML = sum;
+    $('#qsum').innerHTML = sum + (last === EXT.lastDay ? EXT.seasonMap(U) : '');
     /* A8, только первый день: порция 1 — штамп и подпись (K11), 2 — итог дня (K12), 3 — «Завтра…», реплика на завтра, «Скинуть другу», ссылки */
     var e1 = last < 2, eq = $('#qsum'), et = $('#scr-end .tomorrow'), eb = $('#scr-end .endbtns');
     if (e1) {
@@ -1260,9 +1260,9 @@
   /* Локальная страница для автора. Даже на одном origin у неё отдельный слот. */
   /* Без параметра ведём основную историю. Прямая ссылка на неделю и
      локальная проба всегда используют свой слот, включая сброс и F5. */
-  var preview = [2, 3, 4, 5].filter(function (n) {
+  var preview = [2, 3, 4, 5, 6].filter(function (n) {
     return document.documentElement.hasAttribute('data-preview-week' + n);
-  })[0] || Number((/[?&]week=([2345])(?:&|$)/.exec(location.search) || [])[1]) || 0;
+  })[0] || Number((/[?&]week=([23456])(?:&|$)/.exec(location.search) || [])[1]) || 0;
   OPT.preview = preview;
   var KEY = preview ? 'podvoh.preview.week' + preview + '.v1' : 'podvoh.proto.v1';
   function lsGet() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -1372,7 +1372,7 @@
     if (preview) {
       OPT.now = true;
       if (zt0 === null && !loadSaved()) {
-        var startDay = { 2: 9, 3: 15, 4: 22, 5: 29 }[preview];
+        var startDay = { 2: 9, 3: 15, 4: 22, 5: 29, 6: 36 }[preview];
         enter('day' + startDay, '');
         S.real = true;
         S.ext['d' + startDay + 'Ts'] = Date.now();

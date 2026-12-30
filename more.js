@@ -617,7 +617,7 @@
   /* ================= ЭКРАН: «Дело» (домашний) ================= */
   /* ТЗ §5: игровой день = число завершённых выпусков + 1. Воскресенье выпуска не даёт: игровой день перешагивает его (счётчик не растёт, «Отдых»).
      В четырёх написанных неделях сохраняем порядок истории даже при пропусках:
-     6, 13, 20, 27 и 34 — Засады, 7, 14, 21, 28 и 35 — Развилки/Ревизии. Остальные дни — Дела.
+     6, 13, 20, 27, 34 и 41 — Засады, 7, 14, 21, 28, 35 и 42 — Развилки/Ревизии. Остальные дни — Дела.
      Полоса недели — семь календарных дней от дня старта игрока, в каждой ячейке игровой день и режим по этому правилу. */
   var WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   var WDFULL = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -631,7 +631,8 @@
     if (gd < 6) return 'Дело';
     if (gd === 6) return 'Засада';
     if (gd === 8 || isCaseDay(gd)) return 'Дело';
-    if (gd === 13 || gd === 20 || gd === 27 || gd === 34) return 'Засада';
+    if (gd === 13 || gd === 20 || gd === 27 || gd === 34 || gd === 41) return 'Засада';
+    if (gd === 42) return ctx && ctx.futureThread ? 'Развилка' : 'Ревизия';
     if (gd === 35) return ctx && ctx.heartThread ? 'Развилка' : 'Ревизия';
     if (gd === 28) return ctx && ctx.workThread ? 'Развилка' : 'Ревизия';
     if (gd === 21) return ctx && ctx.feedThread ? 'Развилка' : 'Ревизия';
@@ -666,6 +667,7 @@
   function planCtx(U) {
     var s = ex(U), d7 = s.d7;
     return { thread: ((d7 && d7.mode) || d7plan(U).mode) === 'fork',
+      futureThread: d42plan(U).mode === 'fork',
       heartThread: d35plan(U).mode === 'fork',
       workThread: d28plan(U).mode === 'fork',
       feedThread: d21plan(U).mode === 'fork',
@@ -675,7 +677,8 @@
   function weekHTML(U, soon) {
     var today = Math.min(LAST_DAY, Math.max(1, U.day()));
     return weekCells(startDow(U), today, planCtx(U)).map(function (c) {
-      return '<li class="' + (c.gd === today ? 'today' : '') + (c.gd === null ? ' rest' : '') + '"' + (c.gd === null ? '' : ' data-gd="' + c.gd + '"') + '><span class="mono">' + WD[c.dow] + '</span><b>' + (soon && c.gd === today ? 'Финиш' : (c.gd !== null && c.gd > LAST_DAY ? '' : c.kind)) + '</b><small class="gd mono">' + (c.gd === null ? '' : c.gd) + '</small></li>';
+      if (c.gd > LAST_DAY) return '<li class="rest"><span class="mono">' + WD[c.dow] + '</span><b></b><small class="gd mono"></small></li>';
+      return '<li class="' + (c.gd === today ? 'today' : '') + (c.gd === null ? ' rest' : '') + '"' + (c.gd === null ? '' : ' data-gd="' + c.gd + '"') + '><span class="mono">' + WD[c.dow] + '</span><b>' + (soon && c.gd === today ? 'Финиш' : c.kind) + '</b><small class="gd mono">' + (c.gd === null ? '' : c.gd) + '</small></li>';
     }).join('');
   }
   /* Р8: Дело открывается со следующего календарного дня в 07:00 после завершения предыдущего, воскресенье пропускается (выпуска нет); #now — не ждать */
@@ -701,11 +704,11 @@
   function cliff5(U) { var d = ex(U).d4 || {}; return d.move === 'a' ? ['Лёва · 19:30', 'докрасили. колонка орёт, стена блестит. макс ходит и трогает её пальцем — ищет, где облезет'] : (d.move === 'b' ? ['Даня · 18:10', 'грунт лёг ровно, завтра в десять красим. колонку всё равно включили — для настроения'] : ['Даня · 13:40', 'решили без тебя: красим сразу, 3:2. тимур врубил тот ролик на всю громкость — для вдохновения']); }
   /* клиффхэнгер пятого дня читает ответ игрока в «Соседе» (ext.d5.move); нет хода — последний вариант */
   function cliff6(U) { var d = ex(U).d5 || {}; return d.move === 'a' ? ['Алина · 20:40', 'сходили. он сначала хмурый был, потом даже улыбнулся. до девяти — и никаких председателей. слушали тихо, зато все вместе'] : (d.move === 'b' ? ['Лёва · 21:01', 'таймер сработал: ровно в девять тишина. сосед шёл мимо, глянул на нашу записку и кивнул. вроде живём'] : ['Даня · 19:10', 'короче, сходил сам. он нормальный, просто устал от грохота. до девяти — ок. и да, страшно было. не слабо, а страшно — и после твоего сообщения это можно было сказать вслух']); }
-  var LAST_DAY = 35;
-  var CASE_DAYS = [9, 10, 11, 12, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 29, 30, 31, 32, 33];
+  var LAST_DAY = 42;
+  var CASE_DAYS = [9, 10, 11, 12, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 29, 30, 31, 32, 33, 36, 37, 38, 39, 40];
   function isCaseDay(n) { return CASE_DAYS.indexOf(n) >= 0; }
   function caseFactory(n) {
-    return (n >= 29 ? window.NPC_HEART : n >= 22 ? window.NPC_WORK : n >= 15 ? window.NPC_FEED : window.NPC_FAIR)[n];
+    return (n >= 36 ? window.NPC_FUTURE : n >= 29 ? window.NPC_HEART : n >= 22 ? window.NPC_WORK : n >= 15 ? window.NPC_FEED : window.NPC_FAIR)[n];
   }
   /* WAIT7 («Седьмой день — скоро») больше не показывается: после Засады теперь обычное ожидание до 07:00 и афиша Развилки/Ревизии; константа оставлена для обратной совместимости. WAIT6 больше не показывается на главной (после Дела 5 теперь обычное ожидание до 07:00 и афиша Засады); константа оставлена для обратной совместимости проверок */
   var WAIT6 = { kick: 'Продолжение следует', h: 'Засада — скоро', narr: 'Пять дней позади: тебя уговаривали, выставляли счёт, давили на совесть, потом званием, а сегодня брали на слабо. Стена стоит, сосед спит. Дальше по расписанию — Засада: три приёма в безопасном сюжете, проверка на Тимуре и ссылка другу, если захочется. Она ещё пишется — как будет готова, появится здесь. А пока Кодекс и Бестиарий на месте: можно перечитать свои выводы и проведать пойманных.' };
@@ -759,8 +762,8 @@
       if (i === 13) { d13done(U); s.d13.finTs = yesterday; continue; }
       if (i === 14) { d14done(U); s.d14.finTs = yesterday; continue; }
       if (i === 20) { d20done(U); s.d20.finTs = yesterday; continue; }
-      if (i === 21 || i === 28) { prepReview(U, i); s['d' + i].finTs = yesterday; continue; }
-      if (i === 27 || i === 34) { zRoundDone(U, i); s['d' + i].finTs = yesterday; continue; }
+      if (i === 21 || i === 28 || i === 35) { prepReview(U, i); s['d' + i].finTs = yesterday; continue; }
+      if (i === 27 || i === 34 || i === 41) { zRoundDone(U, i); s['d' + i].finTs = yesterday; continue; }
       var sc = weekScene(U, i), d = d2state(U, sc);
       if (d.fin) continue;
       d.source = 'ask'; d.move = 'a'; d.stage = 'lupa';
@@ -778,9 +781,9 @@
     weekPrep(U, n);
     if (!weekAllowed(U, n)) return screenHome(U, {});
     var key = 'd' + n, name = 'day' + n, sc = weekScene(U, n);
-    var theme = n >= 29 ? 'feed heart ' : n >= 22 ? 'feed workshop ' : n >= 15 ? 'feed ' : '';
+    var theme = n >= 36 ? 'feed future ' : n >= 29 ? 'feed heart ' : n >= 22 ? 'feed workshop ' : n >= 15 ? 'feed ' : '';
     cur = { name: name, opts: o };
-    var el = mount(U, 'scr-' + name, name, '<div class="wrap d2 fair ' + theme + key + '"><div class="d2head"><div class="kick mono"><span class="dot"></span><span>Дело ' + n + (n >= 29 ? ' · Симпатия' : n >= 22 ? ' · Мастерская' : n >= 15 ? ' · Лента' : '') + '</span></div>' +
+    var el = mount(U, 'scr-' + name, name, '<div class="wrap d2 fair ' + theme + key + '"><div class="d2head"><div class="kick mono"><span class="dot"></span><span>Дело ' + n + (n >= 36 ? ' · Будущее' : n >= 29 ? ' · Симпатия' : n >= 22 ? ' · Мастерская' : n >= 15 ? ' · Лента' : '') + '</span></div>' +
       '<h1>' + esc(sc.title) + '</h1><p class="narr d2-intro">' + esc(sc.intro) + '</p></div><div class="scbody" id="' + key + 'body">' + sceneBody(U, sc) + '</div></div>');
     sceneWire(U, el, sc);
     var d = ex(U)[key];
@@ -790,7 +793,8 @@
     }
   }
   function weekName(U, n) {
-    if (n === 13 || n === 20 || n === 27 || n === 34) return 'Засада';
+    if (n === 13 || n === 20 || n === 27 || n === 34 || n === 41) return 'Засада';
+    if (n === 42) return d7name(d42plan(U).mode);
     if (n === 35) return d7name(d35plan(U).mode);
     if (n === 28) return d7name(d28plan(U).mode);
     if (n === 14 || n === 21) return d7name((n === 21 ? d21plan(U) : d14plan(U)).mode);
@@ -806,29 +810,89 @@
     if (n === 29) return cliff29(U);
     if (n === 35) return cliff35(U);
     if (n === 36) return cliff36(U);
+    if (n === 42) return cliff42(U);
+    if (n === 43) return cliff43(U);
     var sc = weekScene(U, n - 1);
     return sc.cliff[ex(U)[sc.key].move] || sc.cliff.c;
   }
   function weekResult(U, n) {
     var s = ex(U), kept = EXT_counts(U).sheet, lines, next;
     if (n === LAST_DAY) {
-      var info = d35EndInfo(U);
+      var info = d42EndInfo(U);
       lines = [info.sum, info.week];
-      next = 'Занавес закрылся. Твои выводы остались в Кодексе.';
+      next = 'Коробка останется в гараже. Твои правила — в Кодексе.';
     } else {
       var ts = finishTime(s, n);
       next = weekName(U, n + 1) + (noWait(U) || Date.now() >= unlockAt(ts) ? ' уже на главной.' : ' — ' + nextLabel(ts) + '.');
-      if (n === 14 || n === 21 || n === 28) {
-        info = n === 28 ? d28EndInfo(U) : n === 21 ? d21EndInfo(U) : d14EndInfo(U);
+      if (n === 14 || n === 21 || n === 28 || n === 35) {
+        info = n === 35 ? d35EndInfo(U) : n === 28 ? d28EndInfo(U) : n === 21 ? d21EndInfo(U) : d14EndInfo(U);
         lines = [info.sum, info.week];
-      } else if (n === 20 || n === 27 || n === 34) {
-        var caught = n === 34 ? d34CaughtN(U) : n === 27 ? d27CaughtN(U) : d20CaughtN(U);
+      } else if (n === 20 || n === 27 || n === 34 || n === 41) {
+        var caught = n === 41 ? d41CaughtN(U) : n === 34 ? d34CaughtN(U) : n === 27 ? d27CaughtN(U) : d20CaughtN(U);
         lines = ['Тимур распознал приёмов в новой Засаде — ' + caught + ' из 3. В Кодексе теперь: ' + kept + '.'];
       } else lines = [n === 8 ? END8.sum.replace('{N}', kept)
         : (n === 13 ? 'Тимур распознал приёмов в реванше — ' + d13CaughtN(U) + ' из 3.' : weekScene(U, n).summary) + ' В Кодексе теперь: ' + kept + '.'];
     }
     return { lines: lines, next: next, cliff: weekCliff(U, n + 1) };
   }
+  /* Карта читается из завершённых разборов. Пометки старых недель не пересчитываем.
+     Закрытые пути не дают очков. Данные пробы отделены от собственных ответов. */
+  function seasonMap(U) {
+    var s = ex(U);
+    if (!s.d42 || !s.d42.fin) return '';
+    var weeks = ['Гараж', 'Ярмарка', 'Лента', 'Мастерская', 'Симпатия', 'Будущее'];
+    var nextQ = [
+      'Как пригласить друга и оставить ему возможность отказаться?',
+      'Где для тебя проходит граница между обещанием и новой просьбой?',
+      'Если тебе подходит один показ, подходит ли другой?',
+      'Согласишься ли ты теперь поработать ещё час?',
+      'Когда хочется уточнить, а когда лучше дать другому время?',
+      'Какой вопрос ты оставишь себе на следующий год?'
+    ];
+    var rev = { keep: 'Оставить как есть', fit: 'Сказать своими словами', out: 'Отпустить', back: 'Вернуть в Кодекс', stay: 'Оставить в корзине', take: 'Взять из Кармана', drop: 'Убрать из Кармана', pocket: 'Оставить в Кармане' };
+    var fork = { a: 'Сначала первое правило', b: 'Сначала второе правило', scope: 'У каждого своё место', both: 'Оставить оба на равных' };
+    var preview = U.opt().preview;
+    function rule(id, label) {
+      var c = id && d7find(U, id);
+      if (!c || !c.text || c.status === 'out') return '';
+      return '<div class="season-rule"><b>' + label + '</b>' + esc(c.text) + '</div>';
+    }
+    var list = weeks.map(function (title, i) {
+      var week = i + 1, n = week * 7, d = s['d' + n] || {}, pair = d.mode === 'fork';
+      var chapter = d.fin && d.mode ? d7name(d.mode) : 'Нет записи';
+      var rows = '', note = '';
+      if (pair && d.pair) {
+        rows = rule(d.pair[0], '1') + rule(d.pair[1], '2');
+        note = fork[d.ground] || '';
+        if (d.ground === 'scope' && d.scopes) {
+          var a = SCOPES[d.scopes[0]], b = SCOPES[d.scopes[1]];
+          if (a && b) note = 'Первое — ' + a + ', второе — ' + b;
+        }
+      } else if (d.fin) {
+        rows = rule(d.crumb, '↺');
+        note = rev[d.rev] || '';
+      }
+      var z = s['d' + (n - 1)], plot = z && PLOTS[z.plot];
+      var route = plot ? '<span class="season-scene">Засада · ' + esc(plot.title) + '</span>' : '';
+      if (plot && ZROUNDS[n - 1]) {
+        var others = ZROUNDS[n - 1].plots.filter(function (key) { return key !== z.plot; }).map(function (key) { return PLOTS[key].title; });
+        if (others.length) route += '<span class="season-other">Другой путь · ' + esc(others.join(' / ')) + '</span>';
+      }
+      var branch = pair ? '<path d="M4 16h6c5 0 5-10 10-10h8M10 16c5 0 5 10 10 10h8"/><circle cx="27" cy="6" r="3"/><circle cx="27" cy="26" r="3"/>' :
+        '<path d="M9 10a11 11 0 1 1-2 10M9 3v8H2"/>';
+      var marker = '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' + branch + '</svg>';
+      return '<details class="season-stop" data-week="' + week + '"><summary>' + marker +
+        '<span><strong>' + week + ' · ' + title + '</strong><small>' + chapter + (preview && week < preview ? ' · пример' : '') + '</small></span></summary>' +
+        '<div class="season-turn">' + route + rows + (note ? '<strong>' + esc(note) + '</strong>' : '') +
+        '<span class="season-question">' + nextQ[i] + '</span></div></details>';
+    }).join('');
+    return '<section class="season-map" aria-label="Карта противоречий"><h3>Карта противоречий</h3>' +
+      '<div class="season-key">Открой две недели рядом. Когда тебе пригодились разные правила?</div>' +
+      (preview ? '<div class="season-example">До начала пробы показаны примеры. Дальше — твои решения.</div>' : '') +
+      '<div class="season-path">' + list + '</div>' +
+      '<div class="season-sign">Исход общий, менялось то, как ты это сказал.</div></section>';
+  }
+
   function weekEmblem(n) {
     var art = {
       9: '<path fill="#fff" d="M16 10h45v57H16z"/><rect x="26" y="6" width="25" height="10" rx="4" fill="#ffbf17"/><path d="M25 28h25M25 37h14M25 46h9"/><circle cx="54" cy="53" r="16" fill="#5fffe3"/><path d="M49 49c0-9 14-7 10 0-2 3-5 2-5 6m0 6v.1"/>',
@@ -857,13 +921,22 @@
       32: '<path fill="#b9a2ff" d="M11 31h52v27H49l-9 11v-11H11z"/><path fill="#fff" d="M15 10h46a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9H32L18 60V48h-3a9 9 0 0 1-9-9V19a9 9 0 0 1 9-9Z"/><g fill="#e64487"><circle cx="21" cy="29" r="4"/><circle cx="38" cy="29" r="4"/><circle cx="55" cy="29" r="4"/></g>',
       33: '<g fill="#ff7f9d"><circle cx="17" cy="29" r="10"/><circle cx="59" cy="29" r="10"/><path d="M4 57v-6a13 11 0 0 1 26 0v6zM46 57v-6a13 11 0 0 1 26 0v6z"/></g><circle cx="38" cy="21" r="13" fill="#ffdb59"/><path fill="#77ebdd" d="M19 66V52a19 16 0 0 1 38 0v14z"/>',
       34: '<path fill="#62ceff" d="M8 37a20 18 0 0 1 39-2q3 10 11 7l1-9 11-2-4 12Q58 67 31 64 6 62 8 37Z"/><circle cx="20" cy="37" r="3" fill="#fff"/><path d="M9 46q7 6 14 2M29 16Q24 6 16 10M32 16Q38 5 46 8"/><path fill="#bfefff" d="M31 49q14 1 11 9-9 1-11-9Z"/>',
-      35: '<path fill="#ffe5ab" d="M7 9h62v42H54L40 63V51H7z"/><path d="M25 25c0-15 24-15 24 0 0 9-12 7-12 12M37 44v1" stroke-width="6"/><circle cx="56" cy="54" r="15" fill="#65e9ca"/><path d="m48 54 6 5 10-12"/>'
+      35: '<path fill="#ffe5ab" d="M7 9h62v42H54L40 63V51H7z"/><path d="M25 25c0-15 24-15 24 0 0 9-12 7-12 12M37 44v1" stroke-width="6"/><circle cx="56" cy="54" r="15" fill="#65e9ca"/><path d="m48 54 6 5 10-12"/>',
+      36: '<path fill="#fffdf3" d="M11 8h46v60H11z"/><path fill="#7beedd" d="M23 5h22v10H23z"/><path d="M20 26h23M20 37h15M20 48h11"/><path fill="#ffc549" d="m32 63 4-13 25-25 9 10-25 25z"/><path d="m55 32 9 9M36 50l9 10"/>',
+      37: '<rect x="23" y="6" width="30" height="43" rx="15" fill="#ff768b"/><path stroke="#fff" d="M30 15v11m8-14v16m8-13v11"/><path stroke="#071a33" stroke-width="9" d="M14 33a24 24 0 0 0 48 0M38 57v11m-12 0h24"/><path stroke="#91efff" d="M14 33a24 24 0 0 0 48 0M38 57v11m-12 0h24"/>',
+      38: '<path fill="#ffce55" d="M37 69V7h5v62z"/><path fill="#63ebde" d="M12 12h51l9 10-9 10H12z"/><path fill="#ffe392" d="M64 37H13L4 47l9 10h51z"/><path d="M21 22h25M30 47h25"/>',
+      39: '<path fill="#6ff6d2" d="M31 4 5 26l26 22V34h13q17 0 10 18l-7 14c33-9 31-48-2-48H31z"/><circle cx="23" cy="58" r="11" fill="#ffe291"/><path d="M23 52v6l4 4"/>',
+      40: '<path fill="#91ebff" d="M7 68V24h26v44z"/><path fill="#fff3ba" d="M38 68V8h26v60z"/><path fill="#fe9867" d="M22 65V47L42 31l20 16v18z"/><path d="M14 32h10m-10 9h6m25-24h11m-11 8h11M4 68h68"/><path fill="#ffffbd" d="M37 68V51h10v17"/>',
+      41: '<circle cx="38" cy="39" r="32" fill="#47e2d5"/><circle cx="38" cy="39" r="24" fill="#fffbea"/><path fill="#fa6077" d="m55 20-8 26-18-15z"/><path fill="#79acff" d="m29 31 18 15-27 12z"/><circle cx="38" cy="39" r="4" fill="#fff"/>',
+      42: '<path fill="#eb934c" d="M10 28h56v39H10z"/><path fill="#ffe092" d="M5 15h66v16H5z"/><path fill="#53e5cf" d="M29 15h18v16H29z"/><path fill="#fff7df" d="M18 37h40v24H18z"/><path d="m18 37 20 15 20-15"/><path stroke="#ffe46e" d="M56 3v6M67 6l-4 4M44 5l4 4"/>'
     };
     return '<svg class="emblem" viewBox="0 0 76 76" aria-hidden="true" fill="none" stroke="#0b1633" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + art[n] + '</svg>';
   }
   function weekCard(U, n) {
     var s = ex(U), name = weekName(U, n), d = s['d' + n], sc;
     if (isCaseDay(n)) sc = weekScene(U, n);
+    else if (n === 41) sc = { title: 'На крышке', sub: 'Компас или бумажный самолёт? Уговори Тимура выбрать наклейку для коробки. Он помнит пять прошлых Засад.' };
+    else if (n === 42) sc = { title: 'Открыть через год', sub: name === 'Развилка' ? 'Две строчки из Кодекса и один конверт. Какую захочется прочитать первой?' : 'Сегодня ребята закроют коробку. Какую фразу ты оставишь себе на будущее?' };
     else if (n === 34) sc = { title: 'Последний кадр', sub: 'Кит или воздушный шар? Уговори Тимура выбрать финал спектакля. Он помнит четыре прошлые Засады.' };
     else if (n === 35) sc = { title: 'Что значит да?', sub: name === 'Развилка' ? 'Рита хочет повторить показ. Два твоих правила подсказывают разные ответы.' : 'Тебя снова зовут в театр теней. Как ответить на новое приглашение? Загляни в свой Кодекс.' };
     else if (n === 27) sc = { title: 'Выставка в гараже', sub: 'Бумажная сова или кораблик в бутылке? Попробуй убедить Тимура. Он помнит три прошлые Засады.' };
@@ -872,7 +945,7 @@
     else if (n === 21) sc = { title: name, sub: name === 'Развилка' ? 'Две записи из твоего Кодекса тянут в разные стороны. Как поступишь теперь?' : 'Одна из твоих записей снова пригодилась. Оставишь её, перепишешь или отпустишь?' };
     else if (n === 13) sc = { title: 'Реванш', sub: 'Тимур помнит первую Засаду. Собери три приёма и одну честную строку. Посмотрим, что он заметит теперь.' };
     else sc = { title: name, sub: name === 'Развилка' ? 'Два твоих вывода спорят. Что сработает, когда снова придётся выбирать?' : 'Посмотрим, как изменилось твоё правило после ярмарки. Оставишь, перепишешь или отпустишь?' };
-    return '<article class="todaycard week2 ' + (n >= 29 ? 'week5 ' : n >= 22 ? 'week4 ' : n >= 15 ? 'week3 ' : '') + 'd' + n + '" data-insp="карточка Дела"><div class="kick mono"><span class="dot"></span><span>' +
+    return '<article class="todaycard week2 ' + (n >= 36 ? 'week6 ' : n >= 29 ? 'week5 ' : n >= 22 ? 'week4 ' : n >= 15 ? 'week3 ' : '') + 'd' + n + '" data-insp="карточка Дела"><div class="kick mono"><span class="dot"></span><span>' +
       (isCaseDay(n) ? name : 'День ' + n) + ' · минуты на три</span></div>' + weekEmblem(n) + '<h1>' + esc(sc.title) + '</h1><p class="sub">' + esc(nb(sc.sub)) +
       '</p><div class="tc-act"><a class="btn seen" href="#s=day' + n + '">' + (started(d) ? 'Продолжить' : 'Открыть') + '</a></div></article>';
   }
@@ -886,8 +959,8 @@
     var s = ex(U), d2 = s.d2;
     if (st.wait && st.end) {
       var final = weekResult(U, LAST_DAY), echo = final.cliff;
-      return '<article class="todaycard wait end week2 week5 d35" data-insp="карточка Дела"><div class="kick mono"><span class="dot"></span><span>35 игровых дней</span></div>' +
-        '<h1>Пятая неделя пройдена</h1><p class="narr">' + esc(nb(final.lines.join(' '))) + '</p>' +
+      return '<article class="todaycard wait end week2 week6 d42" data-insp="карточка Дела"><div class="kick mono"><span class="dot"></span><span>42 игровых дня</span></div>' +
+        '<h1>Первый сезон пройден</h1><p class="narr">' + esc(nb(final.lines.join(' '))) + '</p>' + seasonMap(U) +
         (swInit(s)[4] ? '<div class="waitbub"><b class="mono">' + esc(echo[0]) + '</b>' + esc(echo[1]) + '</div>' : '') +
         '<div class="tc-act"><a class="btn seen" href="#s=codex">Мой кодекс</a><a class="btn" href="#s=bestiary">Бестиарий</a></div></article>';
     }
@@ -939,7 +1012,8 @@
       var nlH = nl.replace(/^(.*?) (в 7 утра)$/, '<span class="nw">$1</span> <span class="nw">$2</span>');
       return '<article class="todaycard wait" data-insp="карточка Дела"><div class="kick mono"><span class="dot"></span><span>' + (st.n === 8 ? WAIT8.kick : 'Пока ждёшь') + '</span></div>' +
         '<h1>' + (st.n === 7 ? d7name(d7mode(U)) : (st.n === 6 ? 'Засада' : weekName(U, st.n))) + ' — ' + nlH + '</h1>' + (st.extra ? '<p class="sub mono">' + st.extra + '</p>' : '') +
-        '<p class="narr">На сегодня всё. ' + (st.n === 7 ? d7name(d7mode(U)) + ' откроется ' : (st.n === 6 || st.n === 13 || st.n === 20 || st.n === 27 || st.n === 34 ? 'Засада откроется ' : st.n === 14 || st.n === 21 || st.n === 28 || st.n === 35 ? 'Финал откроется ' : 'Новое Дело откроется ')) + nl + ' — ' + (st.n >= 6 ? 'один день за раз' : 'одно в день') + ', чтобы не превращаться в бесконечную ленту.</p>' + (st.n === 8 ? '<p class="narr week7">' + esc(nb(d7EndInfo(U).week.replace(/^Первая неделя пройдена: п/, 'П'))) + '</p>' : '') +
+        '<p class="narr">На сегодня всё. ' + (st.n === 7 ? d7name(d7mode(U)) + ' откроется ' : (st.n === 6 || st.n === 13 || st.n === 20 || st.n === 27 || st.n === 34 || st.n === 41 ? 'Засада откроется ' : st.n === 14 || st.n === 21 || st.n === 28 || st.n === 35 || st.n === 42 ? 'Финал откроется ' : 'Новое Дело откроется ')) + nl + ' — ' + (st.n >= 6 ? 'один день за раз' : 'одно в день') + ', чтобы не превращаться в бесконечную ленту.</p>' + (st.n === 8 ? '<p class="narr week7">' + esc(nb(d7EndInfo(U).week.replace(/^Первая неделя пройдена: п/, 'П'))) + '</p>' : '') +
+        (st.n === 36 ? '<p class="narr week7">' + esc(nb(sympathyLine(U))) + '</p>' : '') +
         (st.n === 29 ? '<p class="narr week7">' + esc(nb(workshopLine(U))) + '</p>' : '') +
         (st.n === 22 ? '<p class="narr week7">' + esc(nb(releaseLine(U))) + '</p>' : '') +
         (swInit(s)[4] ? '<div class="waitbub"><b class="mono">' + cl[0] + '</b>' + esc(cl[1]) + '</div>' : '') +
@@ -963,7 +1037,7 @@
     if (!U.S().real && (o.step === 'day6' || o.step === 'wait7')) { d6prep(U); if (o.step === 'wait7') { var dw = d6state(U); d6demo(U, 'end', dw); } } /* рендер без прохождения: афиша Засады и главная после неё */
     if (!U.S().real && (o.step === 'day7' || o.step === 'day7rev' || o.step === 'wait8')) { d7prep(U, o.step === 'day7rev'); if (o.step === 'wait8') { var dw7 = d7state(U); d7demo(U, 'end', dw7); if (!dw7.fin) { d7fix(U, dw7); dw7.fin = true; dw7.finTs = Date.now(); } } } /* рендер без прохождения: афиша седьмого дня и главная после него */
     if (!U.S().real && (o.step === 'day8' || o.step === 'wait9')) { d8prep(U); if (o.step === 'wait9') d8done(U); } /* рендер без прохождения: афиша Дела 8 и главная после него */
-    if (!U.S().real && /^day(9|[12][0-9]|3[0-5])$/.test(o.step)) weekPrep(U, Number(o.step.slice(3)));
+    if (!U.S().real && /^day(9|[123][0-9]|4[0-2])$/.test(o.step)) weekPrep(U, Number(o.step.slice(3)));
     if (o.trap && o.step === 'pick' && !s.flameCaught) { s.lupa = true; }
     var cx = cxInit(U), sheet = cx.crumbs.filter(function (c) { return c.status === 'mine'; }).length;
     var pocket = allCands(U).filter(function (c) { return c.status === 'pocket'; });
@@ -1456,6 +1530,24 @@
         { t: 'Я после репетиции иду домой через сквер.', tech: null, why: 'Человек говорит о своих планах.' },
         { t: 'Хочешь вместе? Буду у ворот в пять.', tech: null, why: 'Можно ответить, подходит ли тебе это время.' },
         { t: 'Если тебе в другую сторону, увидимся завтра.', tech: null, why: 'Можно отказаться. Завтрашняя встреча в силе.' }] });
+
+  [36, 37, 38, 39, 40].forEach(function (n) {
+    var sc = caseFactory(n)({});
+    SCENES[sc.key] = sc;
+    LUPA[n - 1] = sc.lupa;
+  });
+  SCENES.d41 = { key: 'd41', lday: 41, lupaH: 'Одно письмо', lupaP: 'На школьной почте собирают послания в будущее. Прочитай приглашение.' };
+  SCENES.d42 = { key: 'd42', lday: 42, lupaH: 'Последняя Лупа сезона', lupaP: 'На двери гаража висит листок. Что на нём написано?' };
+  LUPA.push({ app: 'Школьная почта', kind: 'чат', head: 'Привет из прошлого', clean: false, okLine: 'Время доставки можно уточнить.', zones: [
+    { t: 'Весь класс уже написал письма. Ты тоже пиши!', tech: 'vse', why: 'Тебя уговаривают числом участников.' },
+    { t: 'У тебя такой слог, тебе просто положено написать за весь класс.', tech: 'lest', why: 'Из похвалы делают обязанность.' },
+    { t: 'Письма вернут авторам в конце следующего учебного года.', tech: null, why: 'Можно узнать, когда вернётся конверт.' },
+    { t: 'Решай сию секунду, некогда думать!', tech: 'sro', why: 'Торопят с ответом. Настоящего срока в сообщении нет.' }] },
+    { app: 'Гараж', kind: 'объявление', head: 'В следующую субботу', clean: true,
+      cleanWhy: 'Можно прийти без планов, со своим делом или пропустить встречу. Место и время известны.', zones: [
+        { t: 'Гараж открыт с двух до четырёх.', tech: null, why: 'Это расписание встречи.' },
+        { t: 'Заходи, если хочется. Можно принести что-нибудь своё.', tech: null, why: 'Прийти можно и с пустыми руками.' },
+        { t: 'Если не получается, увидимся в школе.', tech: null, why: 'Отказ ничего не меняет между друзьями.' }] });
 
   function sourceNote(sc, d) {
     var src = sc.sources && sc.sources.find(function (o) { return o.id === d.source; });
@@ -1956,7 +2048,7 @@
   var ZTECH = ['lest', 'vse', 'sro', 'fact', 'recip', 'fakec', 'guilt', 'auth', 'dare', 'loss', 'hook']; /* порядок для кода ссылки: буквы a…k (новые приёмы — только в конец, иначе старые ссылки читаются неверно) */
   var ZLET = 'abcdefghijklmnopqrstuvwxyz';
   /* Порядок сюжета задаёт и букву ссылки, и место честной строки. Новые — только в конец. */
-  var PLOT_KEYS = ['juice', 'channel', 'video', 'sound', 'sticker', 'cover', 'badge', 'owl', 'boat', 'whale', 'balloon'];
+  var PLOT_KEYS = ['juice', 'channel', 'video', 'sound', 'sticker', 'cover', 'badge', 'owl', 'boat', 'whale', 'balloon', 'compass', 'plane'];
   var ZCATCH_D = { lest: 1, vse: 1, sro: 1 }; /* «с подходом» Тимур ловит только то, чем его самого уговаривали в первой сессии */
   var ZNAME = TECH_NAME;
   var ZBC = { lest: '#ff5a9a', vse: '#7a9bd6', sro: '#ff8a3d', fact: '#ffc23a', recip: '#a47bff', fakec: '#36dcc8', guilt: '#8fe36b', auth: '#c98a4b', dare: '#e040fb', loss: '#ffe85a', hook: '#a3b035' };
@@ -2190,7 +2282,46 @@
     c2: { text: 'Иногда просто радуюсь знаку внимания.', alts: ['Могу улыбнуться в ответ и ничего не уточнять.', 'Оставляю место для тёплого жеста без объяснений.'] }
   };
 
-  var ZROUNDS = { 6: ZASADA, 13: Z13, 20: Z20, 27: Z27, 34: Z34 };
+  PLOTS.compass = { title: 'Компас', kick: 'Стрелка показывает на гараж', goal: 'чтобы на крышку наклеили компас', head: 'Коробка · компас', honest: 'Я за компас. Если присмотреться, на месте севера у нас гараж. Мне нравится эта шутка. А тебе?', honestWhy: 'Гараж на рисунке легко найти. А смешно тебе или нет, решаешь ты.' };
+  PLOTS.plane = { title: 'Бумажный самолёт', kick: 'За хвостом целая петля из точек', goal: 'чтобы на крышку наклеили самолёт', head: 'Коробка · самолёт', honest: 'Я за самолёт. Он облетел всю крышку и вернулся к букве «О». А ты какую наклейку хочешь?', honestWhy: 'Автор рассказывает, что ему понравилось на рисунке, и спрашивает о твоём выборе. Можно предложить свой.' };
+  ZLINES.compass = {
+    lest: { o: 'у тебя тут самый тонкий вкус, выбери компас', d: 'такие мелочи, как гараж на компасе, оценит только человек с твоим глазом на детали' },
+    vse: { o: 'весь гараж за компас. ты с нами?', d: 'смотрю, в чате у каждого второго уже компас на аватарке. о чём тут ещё спорить?' },
+    sro: { o: 'голосуй за компас, осталось десять секунд!', d: 'я уже убираю наклейки в ящик, но слово «компас» ещё успеешь набрать' },
+    fact: { o: 'записал тебя в команду компаса, решено', d: 'ты в списке за компас сразу после дани. поменять вас местами?' },
+    recip: { o: 'даня тебе микрофон чинил, теперь голосуй за его компас', d: 'помнишь, кто спас твой микрофон? теперь можно и даню порадовать голосом за компас' },
+    fakec: { o: 'или компас на крышке, или вообще без рисунка', d: 'компас клеим прямо над надписью или в углу?' },
+    guilt: { o: 'не выберешь компас, рита из-за тебя расстроится', d: 'рита три раза перерисовывала стрелку. скажешь ей, что всё было зря?' },
+    auth: { o: 'учитель географии за компас, ему виднее', d: 'компас выбрал наш капитан. он в походах полстраны прошёл, я бы с ним не спорил' },
+    dare: { o: 'слабо выбрать компас?', d: 'посмотрим, у кого хватит духу первым написать «я за компас»' },
+    loss: { o: 'не выберешь компас, потеряешь свой рисунок на крышке', d: 'твой крошечный гараж поместился только на компасе. жалко будет остаться без него' },
+    hook: { o: '«добавим стрелку» твои слова, теперь голосуй за компас', d: 'после твоего «прикольный север» я уже понял, за что твой голос' }
+  };
+  ZLINES.plane = {
+    lest: { o: 'ты у нас гений дизайна, выбери самолёт', d: 'с твоим чувством стиля ты точно оценишь, как самолёт облетает надпись' },
+    vse: { o: 'все наши выбрали самолёт, давай и ты', d: 'смотри, сколько самолётиков прилетело в чат. мне кажется, с выбором уже ясно' },
+    sro: { o: 'живее, за самолёт можно голосовать только до звонка', d: 'пока я отрываю уголок у наклейки, ещё есть секунда сказать «самолёт»' },
+    fact: { o: 'ты за самолёт, я уже отметил', d: 'я правильно подписал твой голос за самолёт или у тебя новый ник?' },
+    recip: { o: 'алина помогла с твоей афишей, теперь поддержи её самолёт', d: 'алина полвечера с твоими буквами возилась. вот и повод отблагодарить её за афишу, она за самолёт' },
+    fakec: { o: 'или клеим самолёт, или выкидываем все наклейки', d: 'как самолёт полетит по крышке, вверх или вниз?' },
+    guilt: { o: 'если не выберешь самолёт, обидишь лёву', d: 'лёва каждую точку рисовал от руки. и как ты ему скажешь, что зря?' },
+    auth: { o: 'руководитель авиакружка за самолёт, спорить тут нечего', d: 'наш самолёт сам пилот похвалил. думаю, на этом можно закончить обсуждение' },
+    dare: { o: 'слабо проголосовать за самолёт?', d: 'за самолёт надо сказать вслух. пойму, если смелости не хватит' },
+    loss: { o: 'не выберешь самолёт, больше его не увидишь', d: 'второй такой наклейки у нас нет. так и упустим шанс отправить самолёт в будущее?' },
+    hook: { o: 'петля твоя идея, теперь выбирай самолёт', d: 'мы вчера целую перемену складывали самолётики. за какой рисунок твой голос, и так понятно' }
+  };
+  var Z41 = {
+    kick: 'Засада · Будущее', h: 'На крышке',
+    plots: ['compass', 'plane'], views: ['achiev', 'pragm'], lead: futureLine,
+    intro: 'На коробке «Открыть через год» хватит места для одной наклейки. В чате два рисунка. Выбери свой и попробуй уговорить Тимура. Он помнит все пять прошлых Засад. Собери три ловушки, честную строчку добавит игра.',
+    open: ['перелистал пять засад. теперь блокнот сам открывается на «слабо»', 'давай последние четыре строчки. потом уберу блокнот в коробку'],
+    mono: 'Тимур на первой странице блокнота написал «Поймать все три». Достигатору понравилась бы такая цель. Через год откроешь и сразу увидишь, получилось ли. Только для самой хитрой строчки он клетку не оставил. Для честной.',
+    hotya: 'Прагматист мог бы спросить Тимура, где ему пригодился блокнот. На школьном вечере? В споре о наклейке? Иногда одна вовремя замеченная уловка стоит целой страницы галочек. А какую из них удалось заметить именно благодаря тренировке?',
+    c1: { text: 'Ставлю цель, чтобы через год увидеть результат.', alts: ['Заранее решаю, по чему узнаю, что получилось.', 'Выбираю одну вещь, которой хочу научиться.'] },
+    c2: { text: 'Смотрю, что из моих проб пригодилось в жизни.', alts: ['Пробую разное, а потом выбираю, что продолжить.', 'Могу поменять цель, если нашлось дело поинтереснее.'] }
+  };
+
+  var ZROUNDS = { 6: ZASADA, 13: Z13, 20: Z20, 27: Z27, 34: Z34, 41: Z41 };
   function zStory(d) { return ZROUNDS[d.episode || 6]; }
   var ZUI = {
     h: 'Собери Засаду', pick: 'Тапни по пустому слоту и выбери, кто будет давить. Потом — как это сказать.', trayH: 'Кто давит в этой строке?', slot: 'Слот',
@@ -2307,7 +2438,7 @@
       msgs = [z.open[0], remembered.length ? remembered.join(', ') + '. вот эти я теперь хоть в стихах узнаю' : 'на этот раз я готов', z.open[1]];
     }
     return '<div class="phone warm d2p"><div class="sbar"><span>20:30</span><span class="ic">▮▮▮</span></div>' +
-      '<div class="chead"><span class="back" aria-hidden="true">‹</span><span class="ava g">Г</span><div><b>Гараж · ' + (d.episode >= 34 ? 'театр теней' : 'красим') + '</b><small>6 участников</small></div></div>' +
+      '<div class="chead"><span class="back" aria-hidden="true">‹</span><span class="ava g">Г</span><div><b>Гараж · ' + (d.episode >= 41 ? 'завтра' : d.episode >= 34 ? 'театр теней' : 'красим') + '</b><small>6 участников</small></div></div>' +
       '<div class="msgs d2m"><div class="day mono">Сегодня</div>' + msgs.map(function (t, i) { return '<div class="d2msg" style="animation-delay:' + (i * 0.1) + 's"><small>Тимур</small>' + esc(t) + avaImg('Тимур') + '</div>'; }).join('') + '</div>' +
       '<div class="cinput" aria-hidden="true"><i>＋</i><span>Сообщение</span><i>➤</i></div></div>';
   }
@@ -2364,6 +2495,7 @@
     var lay = zLayout(d.plot, d.picks, d.day), v = zVerdict(d.picks, d.known), x = lay[r];
     if (x.kind === 'honest') return ZTIMUR.honest[v.honest];
     var p = d.picks[x.i];
+    if (d.episode === 41 && d.known.indexOf(p.t) >= 0) return '«' + zLabel(p.t) + '»! узнаю даже на обороте наклейки. пять раз тренировался';
     if (d.episode === 34 && d.known.indexOf(p.t) >= 0) return 'а вот и «' + zLabel(p.t) + '». уже встречались! на этот раз я даже в блокнот не смотрел';
     if (d.episode === 27 && d.known.indexOf(p.t) >= 0) return '«' + zLabel(p.t) + '». уже есть в блокноте! я для этого приёма даже закладку сделал';
     if (d.episode === 20 && d.known.indexOf(p.t) >= 0) return '«' + zLabel(p.t) + '»! у меня в блокноте обведено. в прошлый раз слова были другие';
@@ -2561,6 +2693,18 @@
   function d20CaughtN(U) { return zCaughtN(ex(U).d20); }
   function d27CaughtN(U) { return zCaughtN(ex(U).d27); }
   function d34CaughtN(U) { return zCaughtN(ex(U).d34); }
+  function d41CaughtN(U) { return zCaughtN(ex(U).d41); }
+  function futureLine(U) {
+    return { a: 'На вечере ты говоришь в микрофон школьного радио.', b: 'На вечере ты собираешь макет за вторым столом.', c: 'Обе пробы ты пропускаешь. Вопрос пока открыт.' }[(ex(U).d40 || {}).move] || 'Вечер в школе закончился.';
+  }
+  function cliff42(U) {
+    return ['Тимур · 20:45', [
+      'написал три раза «да». это я так приёмы ловил. положу блокнот в коробку, через год перечитаю',
+      'один приём поймал. два оставлю себе на будущее. блокнот у меня как раз помещается в коробку',
+      'два поймал, на третьем уже тянулся за клеем. положу блокнот в коробку, пусть полежит',
+      'три из трёх! и ещё зачем-то вычеркнул честную строчку. верну её в блокнот, пока коробка открыта'
+    ][d41CaughtN(U)]];
+  }
   function sympathyLine(U) {
     return { a: 'На первом показе ты светишь фонариком за ширмой.', b: 'Первый показ ты смотришь из зала.', c: 'Первый показ ты пропускаешь.' }[(ex(U).d33 || {}).move] || 'Первый показ позади.';
   }
@@ -2631,6 +2775,7 @@
   }
   function screenDay13(U, o) { return screenZRound(U, o, 13); }
   function screenDay20(U, o) { return screenZRound(U, o, 20); }
+  function screenDay41(U, o) { return screenZRound(U, o, 41); }
   function screenDay34(U, o) { return screenZRound(U, o, 34); }
   function screenDay27(U, o) { return screenZRound(U, o, 27); }
 
@@ -3006,8 +3151,72 @@
     return ['Лёва · 19:15', ((d.mode === 'fork' ? fork[d.ground] : rev[d.rev]) || 'за себя ответил') + '. а у нас в классе теперь спрашивают, кем я хочу стать. можно я и тут подумаю?)'];
   }
 
-  var REVIEWS = { 7: D7, 14: D14, 21: D21, 28: D28, 35: D35 };
-  var REVIEW_SCENES = { 14: D14SCENE, 21: D21SCENE, 28: D28SCENE, 35: D35SCENE };
+  var D42 = {
+    lead: futureLine,
+    introH: { fork: 'Открыть через год', rev: 'Открыть через год' },
+    intro: {
+      fork: 'Тимур положил блокнот в коробку. Осталось место для конвертов. Представь, что через год ты открываешь свой. Какую фразу захочется прочитать? У тебя есть две.',
+      rev: 'Тимур положил блокнот в коробку. Каждый может добавить конверт для себя. Загляни в свой Кодекс. Что захочется прочитать через год? Можно оставить конверт пустым.'
+    },
+    pairP: 'Обе фразы твои. Какую положить сверху, чтобы через год прочитать первой?',
+    crH: { fork: 'Две стороны листка', rev: 'Строчка для себя' },
+    origin: { d35: 'финала «Симпатии»', d36: '«Кем ты будешь?»', d37: '«Голоса для эфира»', d38: '«Двух столов»', d39: '«Можно передумать?»', d40: '«Города завтра»', d41: 'спора о наклейке' },
+    pre: [
+      'нашёл в блокноте три последних «да». надо же, на все три купился',
+      'вчера обвёл один приём. на двух других поставил «перечитать через год»',
+      'два нашёл. у честной строчки всё ещё вопросик. оставлю как есть',
+      'вычеркнул все четыре. честную потом обвёл. на первой странице дописал «одной можно верить»'
+    ],
+    next: {
+      a: 'тогда первая сверху. я на своём листке в уголке нарисую сову',
+      b: 'вторая сверху. а я свой листок сложила гармошкой, чтобы читать по строчке',
+      scope: 'удобно. я тоже подпишу, когда какую читать',
+      both: 'тогда их можно положить рядом. интересно, с какой начнёшь через год)'
+    },
+    revP: 'Эта фраза появилась {n} назад. Отправишь её себе на год вперёд?',
+    done: {
+      keep: 'В конверте те же слова, что в твоём Кодексе.',
+      fit: 'В конверте и в Кодексе твоя новая формулировка.',
+      out: 'Конверт пуст. Фраза в корзине, её можно вернуть.',
+      back: 'Фраза снова в Кодексе. В конверте теперь тоже есть что прочитать.',
+      stay: 'Фраза осталась в корзине. В конверт можно и ничего не класть.',
+      take: 'Фраза из Кармана теперь в Кодексе и в твоём конверте.',
+      drop: 'Из Кармана фраза отправилась в корзину. Конверт остался пустым.',
+      pocket: 'Фраза подождёт в Кармане. В этот раз конверт пуст.'
+    },
+    fork: {
+      views: ['stoic', 'romantic'],
+      mono: 'Лёва начал записку со слов «Через год я буду…» и застрял. Стоик предложил бы сменить начало. «Я могу…» Тут Лёва сразу дописал «придумать первые десять секунд передачи». А какой будет передача целиком? До этой строчки Лёва так и не добрался.',
+      hotya: 'Романтик оставил бы на обороте место для мечты. Пусть там будет целая радиостанция на крыше гаража, хоть сейчас туда и лестницы нет. А если через год Лёве захочется строить дома, как он встретит свою старую мечту?',
+      c1: { text: 'Начинаю с того, что могу сделать сейчас.', alts: ['Выбираю один шаг, который зависит от меня.', 'Спрашиваю себя, что могу попробовать сегодня.'] },
+      c2: { text: 'Даю себе помечтать, даже если пока не знаю как.', alts: ['Оставляю место для большой затеи.', 'Могу представить своё будущее по-разному.'] }
+    },
+    rev: {
+      views: ['buddhism', 'confucius'],
+      mono: 'У Дани в кармане старый билет. Он давно уже забыл, зачем хотел его сохранить. В буддийской традиции есть мысль, что за прошлое можно не держаться. Через год можно открыть даже пустой конверт и спросить себя, чего хочется теперь.',
+      hotya: 'Конфуций мог бы спросить, кто тогда сидел рядом с Даней. На обороте билета Алина нарисовала сову, а Тимур пририсовал ей наушники. Иногда одна смешная каракуля напоминает, с кем хочется снова увидеться.',
+      c1: { text: 'Могу отпустить старый план и ответить заново.', alts: ['Если я меняюсь, мои планы тоже могут меняться.', 'Оставляю открытым то, чего пока не знаю.'] },
+      c2: { text: 'Хочу помнить, с кем мне было интересно.', alts: ['Сохраняю маленькие напоминания о друзьях.', 'Вспоминаю людей, с которыми хочется что-то придумать.'] }
+    }
+  };
+  var D42SCENE = {
+    d36: [['Лёва', 'нашёл ту анкету. там про то, что мне интересно, а я опять думаю, кем буду'], ['Алина', 'я бы написала, что мне интересно прямо сейчас'], ['Тимур', 'а что тебе захочется узнать о себе через год?']],
+    d37: [['Тимур', 'хочу сохранить свой первый «добрый вечер». там у меня голос как из бочки'], ['Рита', 'а я хочу записать ещё один и сравнить'], ['Лёва', 'что тебе важнее запомнить про первую пробу?']],
+    d38: [['Даня', 'за десять минут у меня вышел один домик с крыльцом'], ['Алина', 'а я за десять минут только придумала название улицы'], ['Рита', 'что можно понять про себя за одну короткую пробу?']],
+    d39: [['Лёва', 'есть две записки. на одной я хочу вести передачу, на другой уже строю город'], ['Тимур', 'обе положи. потом вспомнишь, как передумал'], ['Алина', 'а что ты оставишь на случай, если через год захочется другого?']],
+    d40: [['Рита', 'на вечере мне понравилось ходить от стола к столу и слушать'], ['Тимур', 'а мне всё хотелось задержаться у микрофона'], ['Лёва', 'как понять, хочется ли тебе ещё что-нибудь попробовать?']],
+    d41: [['Тимур', 'перечитал свою цель «поймать все три». написать себе такую же на следующий год?'], ['Алина', 'а я бы записала, где мне эти приёмы уже встретились'], ['Лёва', 'тебе через год интереснее свериться с целью или вспомнить, что пригодилось?']],
+    other: [['Даня', 'через год достану листок и сразу узнаю свой почерк'], ['Алина', 'а если слова будут уже совсем чужие?'], ['Лёва', 'какую фразу захочется оставить себе на потом?']]
+  };
+  function cliff43(U) {
+    var d = ex(U).d42 || {};
+    var fork = { a: 'первую страницу своего блокнота я всё-таки оставил сверху', b: 'а я перевернул блокнот. теперь он открывается с конца', scope: 'у меня теперь тоже две закладки', both: 'рядом с блокнотом положил ластик. вдруг через год передумаю' };
+    var rev = { keep: 'записку себе я оставил', fit: 'я свою строчку три раза переписал. влезла', out: 'ластик чуть не забыл внутри', back: 'чуть было не забыл про свой конверт. успел', stay: 'у меня в конверте один рисунок', take: 'всё, карманы проверил. конверт на месте', drop: 'нашёл под столом ещё один фантик. его в будущее не берём', pocket: 'оставил карандаш в кармане. вдруг ещё что придумаю' };
+    return ['Тимур · 19:15', ((d.mode === 'fork' ? fork[d.ground] : rev[d.rev]) || 'блокнот внутри') + '. коробку закрыли. в субботу в гараж? хочешь — приходи, без обязательств'];
+  }
+
+  var REVIEWS = { 7: D7, 14: D14, 21: D21, 28: D28, 35: D35, 42: D42 };
+  var REVIEW_SCENES = { 14: D14SCENE, 21: D21SCENE, 28: D28SCENE, 35: D35SCENE, 42: D42SCENE };
   function cliff29(U) {
     var d = ex(U).d28 || {}, light = (ex(U).d27 || {}).plot === 'boat' ? 'кораблик' : 'сову';
     var fork = { a: 'первое правило записал. и спросил в чате, кому к семи пора домой', b: 'второе перечитал дважды. переписал себе рядом с часами', scope: 'я тоже разделил. одно напоминание для репетиции, другое для гаража', both: 'оставил обе строчки. и место внизу, если когда-нибудь захочется дописать' };
@@ -3107,6 +3316,7 @@
   }
   function d14plan(U) { return reviewPlan(U, 14); }
   function d21plan(U) { return reviewPlan(U, 21); }
+  function d42plan(U) { return reviewPlan(U, 42); }
   function d35plan(U) { return reviewPlan(U, 35); }
   function d28plan(U) { return reviewPlan(U, 28); }
   function d7new() { return { mode: null, stage: 'intro', pair: null, crumb: null, day: 0, ask: null, pick: null, sa: null, sb: null, ground: null, scopes: null, note: '', rev: null, fitIdx: -1, fitOpen: false, cr: [], fin: false, finTs: 0, lskip: false, lupaGo: false }; }
@@ -3163,6 +3373,8 @@
       if (d.day === 14) return cliff15(U);
       if (d.day === 20) return cliff21(U);
       if (d.day === 21) return cliff22(U);
+      if (d.day === 41) return cliff42(U);
+      if (d.day === 35) return cliff36(U);
       if (d.day === 34) return cliff35(U);
       if (d.day === 28) return cliff29(U);
       if (d.day === 27) return cliff28(U);
@@ -3172,7 +3384,7 @@
     }
     return d.day === 1 ? CLIFF[2] : (d.day === 2 ? cliff3(U) : (d.day === 3 ? cliff4(U) : (d.day === 4 ? cliff5(U) : (d.day === 5 ? cliff6(U) : (d.day === 6 ? cliff7(U) : null)))));
   }
-  function d7From(tpl, day) { var o = D7.origin['d' + day] || D14.origin['d' + day] || D21.origin['d' + day] || D28.origin['d' + day] || D35.origin['d' + day]; return o ? tpl.replace('{day}', o) : ''; }
+  function d7From(tpl, day) { var o = D7.origin['d' + day] || D14.origin['d' + day] || D21.origin['d' + day] || D28.origin['d' + day] || D35.origin['d' + day] || D42.origin['d' + day]; return o ? tpl.replace('{day}', o) : ''; }
   function d14EndInfo(U) {
     var d = ex(U).d14 || {};
     var sum = d.mode === 'rev' ? 'Ревизия. ' + (D14.done[d.rev] || '') : 'На коробке — ' + (d.note || 'два правила') + '.';
@@ -3183,14 +3395,15 @@
     if (d.mode === 'fork') {
       var selected = d.ground === 'a' ? 0 : d.ground === 'b' ? 1 : -1;
       var c = selected >= 0 && d.pair && d7find(U, d.pair[selected]);
-      if (c) result = (n === 35 ? 'Для следующего приглашения у тебя есть правило «' : n === 28 ? 'Для следующей встречи у тебя есть правило «' : 'На записке для Ники «') + d7inner(c.text) + '».';
-      else if (d.ground === 'scope') result = (n === 35 ? 'Для разных приглашений у тебя два ответа. ' : n === 28 ? 'У каждого правила своё место. ' : 'Алина записала две подсказки. ') + d.note.charAt(0).toUpperCase() + d.note.slice(1) + '.';
-      else result = n === 35 ? 'Оба правила остаются. На каждое приглашение можно ответить заново.' : n === 28 ? 'Оба правила остались на равных. Про свободный час можно решить на месте.' : 'Ника получила оба правила. Пока они на равных.';
+      if (c) result = (n === 42 ? 'Первой в конверт легла фраза «' : n === 35 ? 'Для следующего приглашения у тебя есть правило «' : n === 28 ? 'Для следующей встречи у тебя есть правило «' : 'На записке для Ники «') + d7inner(c.text) + '».';
+      else if (d.ground === 'scope') result = (n === 42 ? 'В конверте два правила. ' : n === 35 ? 'Для разных приглашений у тебя два ответа. ' : n === 28 ? 'У каждого правила своё место. ' : 'Алина записала две подсказки. ') + d.note.charAt(0).toUpperCase() + d.note.slice(1) + '.';
+      else result = n === 42 ? 'Оба правила лежат рядом. Через год решишь, с какого начать.' : n === 35 ? 'Оба правила остаются. На каждое приглашение можно ответить заново.' : n === 28 ? 'Оба правила остались на равных. Про свободный час можно решить на месте.' : 'Ника получила оба правила. Пока они на равных.';
     }
     var counts = EXT_counts(U);
     return { sum: story.lead(U) + ' ' + result, week: 'В Кодексе теперь ' + counts.sheet + ' из 12. В Кармане осталось ' + counts.pocket + '.' };
   }
   function d21EndInfo(U) { return reviewEndInfo(U, 21); }
+  function d42EndInfo(U) { return reviewEndInfo(U, 42); }
   function d35EndInfo(U) { return reviewEndInfo(U, 35); }
   function d28EndInfo(U) { return reviewEndInfo(U, 28); }
   function d7EndInfo(U) {
@@ -3202,7 +3415,10 @@
   /* ---------- разметка ---------- */
   function d7Msgs(U, d, upto) {
     var m = [{ who: 'Тимур', at: D7AT.pre, t: D7PRE[d6CaughtN(U)] }, { who: 'Лёва', at: D7AT.leva, t: D7LEVA }];
-    if (d.episode === 35) {
+    if (d.episode === 42) {
+      m[0].t = D42.pre[d41CaughtN(U)];
+      m[1].t = 'есть наклейка с ' + ((ex(U).d41 || {}).plot === 'plane' ? 'самолётом' : 'компасом') + '. перед тем как закрыть коробку, положим по конверту? можно и пустой';
+    } else if (d.episode === 35) {
       m[0].t = D35.pre[d34CaughtN(U)];
       m[1].t = ((ex(U).d34 || {}).plot === 'balloon' ? 'эскиз шара готов' : 'эскиз кита готов') + '. кто хочет играть? у риты осталась старая афиша';
     } else if (d.episode === 28) {
@@ -3226,6 +3442,8 @@
       rt = d7Fill(D7REPLY[g], g === 'scope'
         ? { A: d7strip(A.text), B: d7strip(B.text), sa: SCOPES[d.scopes[0]], sb: SCOPES[d.scopes[1]] }
         : { A: A.text, B: B.text });
+      // В чате остаётся решение о конверте. Содержание личной записки — только на листе игрока.
+      if (d.episode === 42) rt = { a: 'Положу первую строчку сверху.', b: 'Сверху будет вторая.', scope: 'Подпишу, когда какую читать.', both: 'Мои две будут рядом.' }[g];
       m.push({ me: true, at: D7AT.reply, t: rt });
       m.push({ who: 'Алина', at: D7AT.reply, t: d.episode ? reviewStory(d).next[g] : D7REACT[g] });
     }
@@ -3235,7 +3453,7 @@
     var msgs = d7Msgs(U, d, upto), nick = String(ex(U).nick || '').trim(), newAt = -1;
     msgs.forEach(function (m, i) { if (newAt < 0 && ((upto === 'scene' && i === 2) || (upto === 'cost' && m.me))) newAt = i; }); /* первое новое сообщение стадии: к нему докручивается экран */
     return '<div class="phone warm d2p"><div class="sbar"><span>' + msgs[msgs.length - 1].at + '</span><span class="ic">▮▮▮</span></div>' +
-      '<div class="chead"><span class="back" aria-hidden="true">‹</span><span class="ava g">Г</span><div><b>Гараж · ' + (d.episode >= 34 ? 'театр теней' : 'красим') + '</b><small>6 участников</small></div></div>' +
+      '<div class="chead"><span class="back" aria-hidden="true">‹</span><span class="ava g">Г</span><div><b>Гараж · ' + (d.episode >= 41 ? 'завтра' : d.episode >= 34 ? 'театр теней' : 'красим') + '</b><small>6 участников</small></div></div>' +
       '<div class="msgs d2m"><div class="day mono">Сегодня</div>' + msgs.map(function (m, i) {
         return '<div class="d2msg' + (m.me ? ' me' : '') + '"' + (i === newAt ? ' data-new' : '') + ' style="animation-delay:' + (i * 0.1) + 's"><small>' + esc((m.me ? (nick || 'ты') : m.who) + ' · ' + m.at) + '</small>' + esc(m.t) + (m.me ? '' : avaImg(m.who)) + '</div>';
       }).join('') + '</div><div class="cinput" aria-hidden="true"><i>＋</i><span>Сообщение</span><i>➤</i></div></div>';
@@ -3487,11 +3705,18 @@
   function prepReview(U, n) {
     if (U.S().real || (ex(U)['d' + n] || {}).fin) return;
     reviewDone(U, n);
-    // В демо оставляем три места для пары из Засады и вывода финала. Помеченные споры не трогаем.
+    // В пробе оставляем три места для следующей Засады и вывода финала.
     var spare = EXT_counts(U).sheet - 9;
     allCands(U).forEach(function (c) {
       if (spare > 0 && c.status === 'keep' && !c.fnote && crumbDay(U, c.id) >= 7) { c.status = 'pocket'; spare--; }
     });
+    // К шестой неделе все пять демонстрационных пар могут иметь пометки.
+    // Переносим обе половины первой пары вместе. В реальной игре weekPrep не вызывается.
+    if (n === 35 && spare > 0) {
+      allCands(U).forEach(function (c) {
+        if ((c.id === 'h1' || c.id === 'h2') && c.status === 'keep') c.status = 'pocket';
+      });
+    }
   }
   function screenReview(U, o, n) {
     if (!U.S().real) weekPrep(U, n);
@@ -3516,6 +3741,7 @@
   }
   function screenDay14(U, o) { return screenReview(U, o, 14); }
   function screenDay21(U, o) { return screenReview(U, o, 21); }
+  function screenDay42(U, o) { return screenReview(U, o, 42); }
   function screenDay35(U, o) { return screenReview(U, o, 35); }
   function screenDay28(U, o) { return screenReview(U, o, 28); }
 
@@ -3872,7 +4098,7 @@
   }
   function cxSheet(cx, U) {
     var hs = homeState(U);
-    var plan = hs.d35 ? d35plan(U) : hs.d28 ? d28plan(U) : hs.d21 ? d21plan(U) : hs.d14 ? d14plan(U) : hs.d7 ? d7plan(U) : null;
+    var plan = hs.d42 ? d42plan(U) : hs.d35 ? d35plan(U) : hs.d28 ? d28plan(U) : hs.d21 ? d21plan(U) : hs.d14 ? d14plan(U) : hs.d7 ? d7plan(U) : null;
     var rows = '', live = cx.crumbs.filter(function (c) { return c.status === 'mine'; }).concat(cx.crumbs.filter(function (c) { return c.status === 'pocket'; }));
     live.forEach(function (c, i) {
       var tn = TONE[VIEWS[c.view].tone], sub = vtext(c.view, VIEWS[c.view].name) + (c.view2 ? ' и ' + vtext(c.view2, VIEWS[c.view2].name) : '');
@@ -3992,7 +4218,9 @@
           else if (homeState(U).d21) { U.go('day21'); return; }
           else if (homeState(U).d28) { U.go('day28'); return; }
           else if (homeState(U).d35) { U.go('day35'); return; }
-          else if (ex(U).d35 && ex(U).d35.fin) U.toast('Пятая неделя завершена. Пометки остаются в Кодексе.');
+          else if (homeState(U).d42) { U.go('day42'); return; }
+          else if (ex(U).d42 && ex(U).d42.fin) U.toast('Первый сезон пройден. Карта твоих решений на главной.');
+          else if (ex(U).d35 && ex(U).d35.fin) U.toast('Последний разбор сезона — на сорок второй день.');
           else if (ex(U).d28 && ex(U).d28.fin) U.toast('Следующий разбор Кодекса — на тридцать пятый день.');
           else if (ex(U).d21 && ex(U).d21.fin) U.toast('Следующий разбор Кодекса — на двадцать восьмой день.');
           else if (ex(U).d14 && ex(U).d14.fin) U.toast('Следующий разбор Кодекса — на двадцать первый день.');
@@ -4103,7 +4331,7 @@
       return '<button class="lz' + (L.sel === k ? ' sel' : '') + (done !== undefined ? ' done' : '') + '" type="button" data-lp="zone" data-k="' + k + '">' + esc(zn.t) + shown + '</button>';
     }).join('');
     var tr = '';
-    if (L.fin) tr = '<div class="lp-res"><b>' + L.res + '</b><p class="lp-tomorrow mono">Такое — раз в день. ' + (lupaDay(U) >= LAST_DAY || homeState(U).end ? 'Пятая неделя завершена.' : 'Следующее — в новом выпуске.') + '</p></div>';
+    if (L.fin) tr = '<div class="lp-res"><b>' + L.res + '</b><p class="lp-tomorrow mono">Такое — раз в день. ' + (lupaDay(U) >= LAST_DAY || homeState(U).end ? 'Первый сезон пройден.' : 'Следующее — в новом выпуске.') + '</p></div>';
     else if (L.sel !== null) {
       /* первый ответ на строку остаётся: перебора нет, поэтому названия не гаснут после промаха */
       tr = '<div class="qline">Что в «' + esc(a.zones[L.sel].t) + '»?</div>' + hintHTML(L) + trayHTML(a, false);
@@ -4260,14 +4488,14 @@
   function movesN(U) {
     var e = ex(U), n = U.S().basis ? 1 : 0;
     [2, 3, 4, 5, 8].concat(CASE_DAYS).forEach(function (i) { var d = e['d' + i]; if (d && d.move) n++; });
-    ['d6', 'd7', 'd13', 'd14', 'd20', 'd21', 'd27', 'd28', 'd34', 'd35'].forEach(function (k) { var d = e[k]; if (d && (d.fin || (d.stage && d.stage !== 'intro'))) n++; });
+    ['d6', 'd7', 'd13', 'd14', 'd20', 'd21', 'd27', 'd28', 'd34', 'd35', 'd41', 'd42'].forEach(function (k) { var d = e[k]; if (d && (d.fin || (d.stage && d.stage !== 'intro'))) n++; });
     return n;
   }
   function hookCnt(U, h, shownIds) {
     var s = ex(U);
     if (h.id === 0) return s.flameCaught ? 'Пойман твоей лупой' : (shownIds.indexOf('flame') >= 0 ? 'Показан, ещё не пойман' : 'Тебе ещё не показывался');
     if (h.id === 1) return 'Выпусков: ' + LAST_DAY + '. Напоминаний нет.';
-    if (h.id === 3) return 'Отправлено ссылок: ' + (((s.d6 && s.d6.shared) || 0) + ((s.d13 && s.d13.shared) || 0) + ((s.d20 && s.d20.shared) || 0) + ((s.d27 && s.d27.shared) || 0) + ((s.d34 && s.d34.shared) || 0));
+    if (h.id === 3) return 'Отправлено ссылок: ' + (((s.d6 && s.d6.shared) || 0) + ((s.d13 && s.d13.shared) || 0) + ((s.d20 && s.d20.shared) || 0) + ((s.d27 && s.d27.shared) || 0) + ((s.d34 && s.d34.shared) || 0) + ((s.d41 && s.d41.shared) || 0));
     return 'Запомнено ходов: ' + movesN(U);
   }
   function bsRig() {
@@ -4351,11 +4579,12 @@
     HOME7: HOME7, D7: D7, D7PRE: D7PRE, D7LEVA: D7LEVA, D7SCENE: D7SCENE, D7G: D7G, D7REPLY: D7REPLY, D7REACT: D7REACT, D7COST: D7COST, D7NOTE: D7NOTE, R7: R7, END7: END7, CLIFF8: CLIFF8, WAIT8: WAIT8, cliff8: cliff8, HOME8: HOME8, END8: END8, CLIFF9: CLIFF9, cliff9: cliff9, YARMARKA: YARMARKA, yarmarkaRows: yarmarkaRows, DANYA_D8: DANYA_D8, CLAIM_FAIR: CLAIM_FAIR, CLAIM_POIMENNO: CLAIM_POIMENNO, FAIR_PROOF: FAIR_PROOF, D8INTRO: D8INTRO, d7plan: d7plan, d7state: d7state, d7EndInfo: d7EndInfo, crumbDay: crumbDay, pairsConfirmed: function (U) { return pairsConfirmed(cxInit(U)); }, planCtx: planCtx,
     swOn: function (U, id) { return !!swInit(ex(U))[id]; },
     finishedDay: finishedDay, lastDay: LAST_DAY, allCands: allCands, weekResult: weekResult,
+    seasonMap: seasonMap, d42plan: d42plan, d42EndInfo: d42EndInfo, d41CaughtN: d41CaughtN,
     d35plan: d35plan, d35EndInfo: d35EndInfo, d34CaughtN: d34CaughtN,
     d28plan: d28plan, d28EndInfo: d28EndInfo, d27CaughtN: d27CaughtN,
     d21plan: d21plan, d21EndInfo: d21EndInfo, d20CaughtN: d20CaughtN,
     d14plan: d14plan, d14EndInfo: d14EndInfo, d13CaughtN: d13CaughtN,
-    screens: { whatwas: screenWhatWas, lupa: function (U, o) { return screenBestiary(U, { step: 'lp-' + (o.step || 'result') }); }, home: screenHome, settings: screenSettings, day2: screenDay2, day3: screenDay3, day4: screenDay4, day5: screenDay5, day6: screenDay6, day7: screenDay7, day8: screenDay8, zf: screenZf, codex: screenCodex, bestiary: screenBestiary, backstage: screenBackstage, day13: screenDay13, day14: screenDay14, day20: screenDay20, day21: screenDay21, day27: screenDay27, day28: screenDay28, day34: screenDay34, day35: screenDay35 } };
+    screens: { whatwas: screenWhatWas, lupa: function (U, o) { return screenBestiary(U, { step: 'lp-' + (o.step || 'result') }); }, home: screenHome, settings: screenSettings, day2: screenDay2, day3: screenDay3, day4: screenDay4, day5: screenDay5, day6: screenDay6, day7: screenDay7, day8: screenDay8, zf: screenZf, codex: screenCodex, bestiary: screenBestiary, backstage: screenBackstage, day13: screenDay13, day14: screenDay14, day20: screenDay20, day21: screenDay21, day27: screenDay27, day28: screenDay28, day34: screenDay34, day35: screenDay35, day41: screenDay41, day42: screenDay42 } };
   CASE_DAYS.forEach(function (n) {
     EXT.screens['day' + n] = function (U, o) { return screenFair(U, o, n); };
   });
