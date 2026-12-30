@@ -1002,7 +1002,10 @@
       Array.from({ length: LAST_DAY - 8 }, function (_, i) { return i + 9; }).map(function (n) { return '<li>' + weekName(U, n) + ' · старт: <b data-meta="d' + n + '">' + fmtTs(s['d' + n + 'Ts']) + '</b></li>'; }).join('') +
       '<li>Сборка: <b data-meta="build">' + esc(U.build) + '</b></li></ul></details></li>' +
       (U.day() >= 7 ? '<li><a class="srw link" href="#s=backstage"><div><b>Закулисье</b><span>Как устроена игра и рубильники</span></div><span class="arr" aria-hidden="true">→</span></a></li>' : '') +
-      '<li class="srw block"><div><b>Забыть всё</b><span>Стирает Кодекс и прогресс с этого устройства.</span></div><button class="btn" type="button" data-set="forget">Забыть</button></li>' +
+      '<li class="srw block"><div>' + (U.opt().preview ?
+        '<b>Начать пробу заново</b><span>Основная игра и другие пробы сохранятся.</span>' :
+        '<b>Забыть всё</b><span>Стирает Кодекс и прогресс основной игры с этого устройства.</span>') +
+        '</div><button class="btn" type="button" data-set="forget">' + (U.opt().preview ? 'Заново' : 'Забыть') + '</button></li>' +
       '</ul></div>';
     var el = mount(U, 'scr-settings', 'settings', inner);
     if (!el._wired) {

@@ -15,7 +15,7 @@
   'use strict';
   var EXT = window.EXT;
   /* штамп сборки: наблюдатель записывает его в лист (виден в настройках → «Для взрослых»); при заморозке версии менять код вручную */
-  var BUILD = '2026-12-30 · w4-01';
+  var BUILD = '2026-12-30 · w4-02';
 
   /* ================= ДАННЫЕ ================= */
   /* Тексты — из материалы/тексты-первой-сессии.md (заход D, 04.11): голос А — рассказчик («что происходит»), голос Б — реплики персонажей строчными.
@@ -1325,12 +1325,20 @@
   }
   /* ссылка друга: #z=<код> — экран «Тебе прислали Засаду»; разбираем до resume/setHashQuiet (они переписывают хэш целиком) и не трогаем сохранение */
   function zToken() { var t = hashTokens().filter(function (x) { return /^z=/.test(x); })[0]; return t ? t.slice(2) : null; }
+  /* Прямая ссылка и смена #s в открытой вкладке не завершают первый квест. */
+  function inFirstQuest(state, flags) {
+    return state && state.real && !(state.ext && state.ext.day1Done) &&
+      !/(?:^|[&#])(?:demo|day|step)=/.test(flags);
+  }
   function route() {
     var h = flagsStr(), m = /[&#]s=([a-z0-9]+)/.exec(h), st = /step=([a-z0-9]+)/.exec(h), zt = zToken();
     parseFlags();
     if (zt !== null && !m) { clearTimers(); applyW0(); openGuest(zt); return; }
     if (S.real && S.scr === 'zf' && !hasFlag('reset') && (!m || m[1] !== 'zf')) {
       U.leaveGuest(); return;
+    }
+    if (m && /^(?:home|hidden|day\d+|end)$/.test(m[1]) && !hasFlag('reset') && inFirstQuest(S, h)) {
+      resume(S.scr || 'play'); return;
     }
     if (!m && S && S.real && S.scr && !hasFlag('reset')) { resume(S.scr); return; } /* «назад» на запись без s=: прогресс не сбрасываем */
     /* посетитель без настоящего сохранения и без служебных флагов (адрес #s=… появляется из ссылок игры и resume(), его легко скопировать, поэтому он сам ничего не подставляет) всегда начинает с заставки: подставной прогресс — только по явному флагу (demo, day, step и подобные) */
@@ -1379,9 +1387,7 @@
     var saved = loadSaved();
     /* Адрес дня из другой вкладки не должен перескочить первый квест.
        Его экран и уже данные ответы берём из слота на этом устройстве. */
-    var inQuest = saved && saved.real && !(saved.ext && saved.ext.day1Done) &&
-      !/(?:^|[&#])(?:demo|day|step)=/.test(f);
-    if (saved && (!hasS || reload || inQuest)) {
+    if (saved && (!hasS || reload || inFirstQuest(saved, f))) {
       S = saved; S.real = true; if (!S.ext) S.ext = {};
       parseFlags(); applyW0();
       var scr = S.scr || 'play';
